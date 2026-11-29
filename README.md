@@ -34,7 +34,7 @@ Generate random output from all three DRBGs, run NIST SP 800-22 statistical test
 
 - Trusting a generator because one sample passes statistical tests: the Dual_EC-style model can pass these four checks yet remain predictable to the trapdoor holder. This is not the full SP 800-22 battery or a certification of security.
 - Adopting unverifiable "magic constants": when generator constants cannot be independently re-derived, a standards body or vendor can embed a trapdoor that users can never detect from the output alone.
-- DRBG state compromise without reseeding: an attacker who recovers internal state can predict all future output until the generator is reseeded with fresh entropy.
+- DRBG state compromise without recovery: after enough consecutive raw output identifies the recovered state, an attacker can predict subsequent output while state continuity is preserved. Recovery requires a successful reseed with sufficient fresh entropy and a correct update of all security-critical state; merely injecting some entropy is not a universal repair.
 - Insufficient entropy at seed time: a DRBG is only as strong as its seed, so low-entropy or predictable seeding makes the output guessable regardless of the algorithm.
 - Output-truncation assumptions: Dual\_EC's relatively small truncation left enough bits in each block to make state recovery cheap for the trapdoor holder.
 
@@ -75,11 +75,11 @@ browser checks, including desktop/mobile model disclosures.
 
 The suite verifies, against authoritative sources:
 
-- **HMAC-DRBG** reproduces every NIST CAVS 14.3 `HMAC_DRBG(SHA-256)` known-answer vector.
+- **HMAC-DRBG** reproduces the five bundled NIST CAVS 14.3 `HMAC_DRBG(SHA-256)` known-answer vectors (PR=False, Count 0–4). These selected vectors check concrete behavior; they are not formal verification of this TypeScript implementation or its whole lifecycle.
 - **ChaCha20** reproduces the RFC 8439 §2.3.2 keystream test vector.
 - **P-256** arithmetic is correct: the generator has the right order (`n·G = ∞`), and both the standard generator P and the published constant Q lie on the curve.
 - **The trapdoor holds**: `d·Q = P`, where `d = e⁻¹ mod n` and `Q = e·P` — this is the relationship that turns intercepted output back into internal state.
-- **The end-to-end attack** recovers the generator's state from two output blocks and predicts its future output exactly.
+- **The end-to-end attack** recovers the generator's state from two consecutive output blocks and predicts subsequent output exactly while that state remains continuous.
 - **Independent request-boundary controls** use Node/OpenSSL `prime256v1`, not the lab's arithmetic or attacker. They reproduce scalar 12345's output-round state and the historical standard's different final state, compare subsequent requests, and check multi-block counters and simplified seeding/reseeding. These tests document the model's limits; they do not assert NIST conformance.
 - **The statistical tests have a working failing tail.** Block Frequency's p-value is checked against the closed-form χ² upper tail at 8 df (χ² = 15.5 → p = 0.05012205) and against an all-zero input, which must fail. It previously returned p = 1.000000 → PASS for that input, because the incomplete-gamma series was truncated at 200 terms and could not reach the tail; the tail is now evaluated by continued fraction.
 - **Sample outcomes are retained rather than retried until green.** Fixed predictable synthetic fixtures cover a passing battery and a failing Runs result. Browser checks compare every measured badge with its p-value and confirm that Run Tests on unchanged state repeats the same sample: it samples copies so it cannot consume the learner's next-click prediction. Use Generate or Reseed to change the sampled state.
@@ -87,6 +87,13 @@ The suite verifies, against authoritative sources:
 - **The attack verdict is the match tally.** "TOTAL COMPROMISE" appears only when every prediction compared equal; a mismatch prints the measured count and says the recovery did not fully succeed.
 
 A note on speed: the backdoor search is genuinely cheap — in optimized native code it finishes in well under a second. This project runs the same elliptic-curve math from scratch in the browser with plain `BigInt` (written for clarity, not speed), so the live attack takes tens of seconds and you can watch every candidate fall in real time. The cost to an attacker who holds the secret is trivial either way.
+
+## Evidence scope
+
+- Ye et al., [*Verified Correctness and Security of mbedTLS HMAC-DRBG*](https://arxiv.org/abs/1708.08542), machine-check Generate/Update pseudorandomness under stated assumptions and functional correctness for mbedTLS 2.1.1. The paper explicitly does not prove Instantiate or Reseed security, fork safety, additional-input properties, or side-channel resistance. It is prior art, not a proof about this repository.
+- Cornejo and Ruhault, [*Characterization of Real-Life PRNGs under Partial State Corruption*](https://doi.org/10.1145/2660267.2660377), study real implementations whose security-critical state extends beyond one scalar. This demo's one-scalar Reseed and cleared prediction display do not establish recovery for such implementations.
+- Chung et al., [*Enhancing Provable Security and Efficiency of Permutation-based DRBGs*](https://eprint.iacr.org/2025/951), model recovery after compromise and preservation under state exposure or modification with explicit entropy and query bounds. Their results and attacks concern Sponge-DRBG and POSDRBG under ideal-permutation/min-entropy assumptions, not this repository's HMAC or Dual_EC-style code.
+- The existing model notice retains the NIST boundary: this repository's SHA-256 scalar reduction is not Hash_df and makes no full-entropy or standards-conformance claim.
 
 ---
 

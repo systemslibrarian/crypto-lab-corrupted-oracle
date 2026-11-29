@@ -174,8 +174,9 @@ export function createAttackTheater(container: HTMLElement): {
          considered secret — the attacker recovered the full internal state and reproduced every subsequent
          output exactly. The search took ${fmtElapsed(measuredElapsed)} here, at
          ${measuredRate.toLocaleString()} candidates/sec in this tab. In a TLS session this means the attacker
-         knows every session key, every nonce, every random value the server will ever use. The connection is
-         completely transparent to them — and completely opaque to you.`
+         can predict later session keys, nonces and random values derived from that state until a successful
+         fresh-entropy reseed or another state change breaks continuity. The connection is transparent to
+         them during that window — and opaque to you.`
       : `The candidate that survived the search reproduces only ${matchCount} of ${predictionCount} subsequent
          outputs. That is not what a correct state recovery looks like: read the ❌ rows above against the
          ✅ ones, because this panel is reporting what the comparison actually returned rather than what the

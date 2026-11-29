@@ -95,7 +95,8 @@ export async function initUI(): Promise<void> {
     <p style="font-size:0.95rem;line-height:1.8;color:var(--text-primary);margin-bottom:0.75rem">
       In 2006, NIST published a pseudorandom number generator called <strong style="color:var(--red-corrupt)">Dual_EC_DRBG</strong>.
       It looked like every other standard. Its output could pass statistical checks. But it had a secret:
-      whoever chose its internal constants could predict every "random" number it would ever produce.
+      whoever chose its internal constants could recover its state from enough consecutive raw output and,
+      while that state continued without a successful fresh-entropy reseed, predict subsequent output.
     </p>
     <p style="font-size:0.85rem;line-height:1.7;color:var(--text-secondary);margin-bottom:0.75rem">
       This page compares HMAC-DRBG and ChaCha20-DRBG with a simplified Dual_EC-style model.
@@ -128,6 +129,9 @@ export async function initUI(): Promise<void> {
     extra P update at the end of each Generate request, counts requests instead of output blocks,
     simplifies seeding/reseeding, and ignores nonce, personalization and additional input.
     It has no reseed interval and always uses P-256. These limits are explained under ABOUT.
+    Its Reseed button updates one scalar and clears this demo's saved predictions. A real generator
+    recovers from compromise only if sufficient fresh entropy is incorporated and every
+    security-critical part of its state is updated correctly.
     Do not copy this model as a standards-conforming or production generator.
   `;
   main.appendChild(modelScope);
@@ -141,9 +145,9 @@ export async function initUI(): Promise<void> {
 
   const hmacPanel = createAlgoPanel(
     'HMAC-DRBG', '✅', 'NIST SP 800-90A §10.1.2', 'clean',
-    'The workhorse DRBG still in the NIST standard. Uses HMAC-SHA-256 in a feedback loop: '
-    + 'the output of each HMAC call feeds back into the key and state for the next. '
-    + 'No known weaknesses. This is what "doing it right" looks like.'
+    'The workhorse DRBG still in the NIST standard. This lab implements HMAC-SHA-256 in a feedback '
+    + 'loop and checks it against five selected NIST CAVS vectors. Those known-answer tests are not '
+    + 'a formal verification of this implementation or of its complete state lifecycle.'
   );
   const chachaPanel = createAlgoPanel(
     'ChaCha20-DRBG', '✅', 'Modern / RFC 8439', 'clean',
@@ -155,8 +159,8 @@ export async function initUI(): Promise<void> {
     'Dual_EC_DRBG', '⚠️', 'COMPROMISED', 'corrupt',
     'The backdoored educational model. Uses two points P and Q on an elliptic curve. '
     + 'Each output leaks enough of the internal state that anyone who knows '
-    + 'the secret relationship between P and Q can recover the full state '
-    + 'and predict every future output. NIST announced its removal in April 2014 and deleted it '
+    + 'the secret relationship between P and Q can recover the full state from consecutive output '
+    + 'and predict subsequent output while that state remains continuous. NIST announced its removal in April 2014 and deleted it '
     + 'in SP 800-90A Rev. 1, June 2015.'
   );
 
@@ -192,6 +196,13 @@ export async function initUI(): Promise<void> {
         checks while the trapdoor still predicts its output. Four illustrative tests are not a full
         generator validation. Run Tests samples copies of the current states; repeating it without
         Generate or Reseed repeats the same sample rather than an independent experiment.
+      </p>
+      <p id="robustness-scope" style="font-size:0.8rem;line-height:1.6;color:var(--text-secondary);margin-bottom:0.5rem">
+        <strong style="color:var(--text-primary)">A stronger question is robustness:</strong>
+        can a generator recover after compromise, and preserve security when an attacker exposes or
+        modifies state? Those models require explicit entropy and query bounds. A 2025 analysis proves
+        results for Sponge-DRBG and POSDRBG under ideal-permutation and min-entropy assumptions; it does
+        not prove either implementation on this page.
       </p>
       <div id="stats-output" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
         Generate output from all three algorithms, then run statistical tests.
@@ -783,7 +794,9 @@ function showAboutModal(): void {
         where <code style="font-size:0.8rem;background-color:var(--bg-secondary);padding:2px 5px">Q = e · P</code>,
         you can compute <code style="font-size:0.8rem;background-color:var(--bg-secondary);padding:2px 5px">d · R = d · (s·Q) = s · (d·Q) = s · P</code>.
         And <code style="font-size:0.8rem;background-color:var(--bg-secondary);padding:2px 5px">(s · P).x</code> is exactly
-        the next internal state — giving you every future output forever.
+        the next internal state. Consecutive raw output identifies the surviving candidate; from there,
+        subsequent output remains predictable only while the recovered state continues without a
+        successful reseed that incorporates sufficient fresh entropy.
       </p>
       <p style="margin-bottom:0.5rem;color:var(--red-corrupt)">
         At most 65,536 candidates, and the secret turns each one into a cheap, mechanical check.
@@ -863,6 +876,12 @@ function showAboutModal(): void {
         field does not select P-384 or P-521: this demo always uses P-256, and the field is
         not a claim of 256-bit security. This model is educational and must not be used in production.
       </p>
+      <p style="margin-bottom:0.75rem">
+        This demo's Reseed button updates its one scalar state and clears the displayed predictions.
+        That is a property of this model, not proof that adding entropy necessarily repairs a real PRNG.
+        Real implementations can have buffers, counters and other security-critical state: recovery
+        requires sufficient fresh entropy and a correct update of all of that state.
+      </p>
       <p style="margin-bottom:0.5rem">
         This demonstration uses a <strong>known demo backdoor scalar</strong> — we pick our own
         <code style="font-size:0.8rem;background-color:var(--bg-secondary);padding:2px 5px">e</code>
@@ -878,6 +897,21 @@ function showAboutModal(): void {
         and could have silently exploited every system that used the standard constants.
       </p>
 
+      <h2 style="font-family:var(--font-mono);font-size:0.9rem;color:var(--amber-warn);margin:0 0 0.5rem">What the Evidence Proves</h2>
+      <p style="margin-bottom:0.75rem">
+        This page's HMAC-DRBG implementation is checked against five selected NIST CAVS
+        HMAC-SHA-256 vectors. Ye et al. separately machine-checked HMAC-DRBG Generate and Update
+        under stated assumptions and proved functional correctness for mbedTLS 2.1.1. Their paper
+        explicitly does not prove Instantiate or Reseed security, fork safety, additional-input
+        properties or side-channel resistance, and it is not a proof about this TypeScript code.
+      </p>
+      <p style="margin-bottom:1rem">
+        Robust-DRBG models also ask about recovery after compromise and preservation under state
+        exposure or modification, with explicit entropy and query bounds. The cited 2025 proof and
+        attacks concern Sponge-DRBG and POSDRBG in an ideal-permutation/min-entropy model, not the
+        HMAC or Dual_EC-style implementations here.
+      </p>
+
       <div style="border:1px solid var(--border-accent);padding:0.75rem;margin-bottom:1rem;font-family:var(--font-mono);font-size:0.68rem;line-height:1.7;overflow-wrap:anywhere">
         <div style="color:var(--text-muted);margin-bottom:0.4rem">THE CONSTANTS</div>
         <div><span style="color:var(--green-clean)">P</span> (P-256 generator).x = ${shortHex(NIST_P.x)}</div>
@@ -891,6 +925,26 @@ function showAboutModal(): void {
 
       <h2 style="font-family:var(--font-mono);font-size:0.9rem;color:var(--text-secondary);margin:0 0 0.5rem">References</h2>
       <ul style="list-style:none;padding:0;font-family:var(--font-mono);font-size:0.75rem;color:var(--blue-info)">
+        <li style="margin-bottom:0.3rem">
+          <a href="https://eprint.iacr.org/2007/048" target="_blank" rel="noopener" style="color:inherit">
+            Brown &amp; Gjøsteen — "A Security Analysis of the NIST SP 800-90 Elliptic Curve RNG" (2007)
+          </a>
+        </li>
+        <li style="margin-bottom:0.3rem">
+          <a href="https://arxiv.org/abs/1708.08542" target="_blank" rel="noopener" style="color:inherit">
+            Ye et al. — "Verified Correctness and Security of mbedTLS HMAC-DRBG" (2017)
+          </a>
+        </li>
+        <li style="margin-bottom:0.3rem">
+          <a href="https://doi.org/10.1145/2660267.2660377" target="_blank" rel="noopener" style="color:inherit">
+            Cornejo &amp; Ruhault — "Characterization of Real-Life PRNGs under Partial State Corruption" (2014)
+          </a>
+        </li>
+        <li style="margin-bottom:0.3rem">
+          <a href="https://eprint.iacr.org/2025/951" target="_blank" rel="noopener" style="color:inherit">
+            Chung et al. — "Enhancing Provable Security and Efficiency of Permutation-based DRBGs" (2025)
+          </a>
+        </li>
         <li style="margin-bottom:0.3rem">
           <a href="https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-90a.pdf#page=76" target="_blank" rel="noopener" style="color:inherit">
             Archived January 2012 SP 800-90A §10.3.1.4 (historical lifecycle, not implemented in full here)
