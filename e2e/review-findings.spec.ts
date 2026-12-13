@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('student-facing claims preserve the state-continuity and evidence boundaries', async ({ page }) => {
   await page.goto('.');
+  await expect(page.locator('html')).toHaveAttribute('data-app-ready', 'true');
 
   const body = page.locator('body');
   await expect(body).toContainText('while that state continued without a successful fresh-entropy reseed');
