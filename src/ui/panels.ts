@@ -157,8 +157,8 @@ export async function initUI(): Promise<void> {
     + 'a formal verification of this implementation or of its complete state lifecycle.'
   );
   const chachaPanel = createAlgoPanel(
-    'ChaCha20-DRBG', '✅', 'Modern / RFC 8439', 'clean',
-    'An educational generator built from the ChaCha20 stream-cipher primitive. Operating-system '
+    'ChaCha20-DRBG', '✅', 'Educational design · ChaCha20 primitive', 'clean',
+    'An educational generator built from the ChaCha20 stream-cipher primitive. The RFC 8439 §2.3.2 test checks the block function. Operating-system '
     + 'random interfaces use their own evolving designs and state-management rules; this classroom '
     + 'construction is not claimed to reproduce OpenBSD arc4random or Linux getrandom.'
   );

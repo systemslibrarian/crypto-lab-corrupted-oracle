@@ -1,9 +1,8 @@
 /**
  * ChaCha20-DRBG Implementation
  *
- * Based on the ChaCha20 stream cipher as specified in RFC 8439 §2.1.
- * This DRBG construction follows the same principles used in OpenBSD's
- * arc4random (ChaCha20-based) and the Linux kernel's getrandom().
+ * The block function follows RFC 8439 §§2.1–2.3. The surrounding state
+ * update and reseed rules are specific to this classroom generator.
  *
  * The ChaCha20 keystream is used as DRBG output. Reseeding replaces
  * the key with fresh entropy XORed with accumulated state.

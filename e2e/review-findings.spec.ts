@@ -7,6 +7,9 @@ test('student-facing claims preserve the state-continuity and evidence boundarie
   const body = page.locator('body');
   await expect(body).toContainText('while that state continued without a successful fresh-entropy reseed');
   await expect(body).toContainText('five selected NIST CAVS vectors');
+  const algorithms = page.getByRole('region', { name: 'Algorithm comparison panels' });
+  await expect(algorithms).toContainText('Educational design · ChaCha20 primitive');
+  await expect(algorithms).toContainText('The RFC 8439 §2.3.2 test checks the block function.');
   await expect(body).toContainText('not a formal verification of this implementation');
 
   const model = page.getByRole('note', { name: 'Dual_EC model limits' });
