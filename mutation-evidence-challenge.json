@@ -1,0 +1,15 @@
+{
+  "recordedAt": "2026-12-13T11:36:16.983Z",
+  "tier": "B",
+  "baselinePassed": true,
+  "baselineArtifactSha256": "ec82e6c6f627af2a9097cc2eb476681d2e891915fa690ac6d6cea71a4a199c5b",
+  "sourceSha256": "88d839edba8b1c8a148dcc64defc786677a27f4490a1ced7dfa6ded62689d6cd",
+  "mutation": {
+    "name": "Predict win/lose condition inverted",
+    "owner": "accepts the complete authoritative prediction and rejects a blind block",
+    "mutantArtifactSha256": "7cf6123d6c1efa7f3c1253232278ca0e2d0b3e72905ed912e85de6ca91aef910",
+    "killed": true
+  },
+  "restored": true,
+  "restoredArtifactSha256": "ec82e6c6f627af2a9097cc2eb476681d2e891915fa690ac6d6cea71a4a199c5b"
+}
