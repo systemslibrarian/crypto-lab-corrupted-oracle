@@ -19,6 +19,7 @@ import { runKATSummary } from '../kat/runner';
 import { renderBitHeatmap } from './visualizer';
 import { createAttackTheater } from './attack-theater';
 import { recoverState } from '../attack/state-recovery';
+import { readingSectionMarkup } from '../reading';
 
 function toHex(bytes: Uint8Array): string {
   return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -83,6 +84,11 @@ export async function initUI(): Promise<void> {
   `;
   app.appendChild(hero);
 
+  const challengeCallout = document.createElement('aside');
+  challengeCallout.className = 'challenge-callout';
+  challengeCallout.innerHTML = '<a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>';
+  app.appendChild(challengeCallout);
+
   // Main content
   const main = document.createElement('main');
   main.id = 'main-content';
@@ -138,6 +144,7 @@ export async function initUI(): Promise<void> {
 
   // Three-panel grid
   const panelGrid = document.createElement('div');
+  panelGrid.id = 'generator-comparison';
   panelGrid.className = 'three-panel';
   panelGrid.setAttribute('role', 'region');
   panelGrid.setAttribute('aria-label', 'Algorithm comparison panels');
@@ -151,9 +158,9 @@ export async function initUI(): Promise<void> {
   );
   const chachaPanel = createAlgoPanel(
     'ChaCha20-DRBG', '✅', 'Modern / RFC 8439', 'clean',
-    'Based on the ChaCha20 stream cipher — the same construction behind OpenBSD\'s arc4random '
-    + 'and Linux\'s getrandom(). Fast, simple, and battle-tested. Uses the keystream directly '
-    + 'as random output. No algebraic structure to exploit.'
+    'An educational generator built from the ChaCha20 stream-cipher primitive. Operating-system '
+    + 'random interfaces use their own evolving designs and state-management rules; this classroom '
+    + 'construction is not claimed to reproduce OpenBSD arc4random or Linux getrandom.'
   );
   const dualEcPanel = createAlgoPanel(
     'Dual_EC_DRBG', '⚠️', 'COMPROMISED', 'corrupt',
@@ -177,6 +184,7 @@ export async function initUI(): Promise<void> {
 
   // Statistical tests section
   const statsSection = document.createElement('section');
+  statsSection.id = 'statistics-section';
   statsSection.setAttribute('aria-label', 'Statistical test results');
   statsSection.innerHTML = `
     <div class="panel">
@@ -232,7 +240,53 @@ export async function initUI(): Promise<void> {
   `;
   main.appendChild(notice);
 
+  const challenge = document.createElement('section');
+  challenge.id = 'challenge';
+  challenge.className = 'challenge-shell';
+  challenge.setAttribute('aria-label', 'Challenge');
+  challenge.innerHTML = '<p class="challenge-loading">Open this section to load the Python Challenge.</p>';
+  main.appendChild(challenge);
+
   app.appendChild(main);
+
+  const reading = document.createElement('section');
+  reading.id = 'lecture-reading';
+  reading.className = 'reading-section';
+  reading.setAttribute('aria-labelledby', 'lecture-reading-title');
+  reading.innerHTML = readingSectionMarkup();
+  app.appendChild(reading);
+
+  let mounting: Promise<void> | undefined;
+  const mountChallenge = (): Promise<void> => {
+    if (mounting) return mounting;
+    mounting = import('../student-challenge').then(({ mountCorruptedOracleChallenge }) => {
+      challenge.replaceChildren();
+      mountCorruptedOracleChallenge(challenge);
+    });
+    return mounting;
+  };
+  const routeChallenge = (): void => {
+    if (location.hash === '#student-adversary' || location.hash === '#attack-challenge') {
+      history.replaceState(null, '', '#challenge');
+    }
+    if (location.hash === '#challenge' || location.hash.startsWith('#share=')) {
+      void mountChallenge().then(() => {
+        if (location.hash === '#challenge') challenge.scrollIntoView({ block: 'start' });
+      });
+    }
+  };
+  window.addEventListener('hashchange', routeChallenge);
+  challengeCallout.addEventListener('click', () => void mountChallenge());
+  routeChallenge();
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        void mountChallenge();
+      }
+    }, { rootMargin: '300px 0px' });
+    observer.observe(challenge);
+  }
 
   // ─── Initialize DRBGs ────────────────────────────────────────────
   const entropy = await harvestEntropy(48);

@@ -12,6 +12,8 @@ dist
 dist-ssr
 out
 *.local
+__pycache__/
+*.py[cod]
 
 # Playwright
 /test-results/

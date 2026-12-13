@@ -658,4 +658,22 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
     await expect(page.locator('.modal-backdrop')).toHaveCount(0);
     await scanAt(`${name} modal closed, page restored`);
   }
+
+  // ── The shared Python Challenge: measured result and named error ─────────
+  await page.goto('./#challenge');
+  await expect(page.locator('#student-code')).toBeVisible({ timeout: 180_000 });
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', {
+    timeout: 180_000,
+  });
+  await expect(page.locator('#student-completed')).toHaveText('10');
+  await scanAt('Challenge blind control measured');
+
+  await page.locator('#student-code').fill('def predict(scenario) -> bytes:\n    return "not bytes"\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', {
+    timeout: 180_000,
+  });
+  await expect(page.locator('#student-state')).toContainText('must return bytes');
+  await scanAt('Challenge wrong return type refused');
 }

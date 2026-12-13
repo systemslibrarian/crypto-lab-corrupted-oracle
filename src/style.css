@@ -27,6 +27,13 @@
   --blue-info: #4488ff;
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
   --font-sans: 'IBM Plex Sans', 'Inter', system-ui, sans-serif;
+  --accent: var(--green-clean);
+  --surface: var(--bg-panel);
+  --surface-2: var(--bg-secondary);
+  --border: var(--border-control);
+  --text: var(--text-primary);
+  --text-dim: var(--text-secondary);
+  --muted: var(--text-secondary);
 }
 
 [data-theme="light"] {
@@ -261,4 +268,59 @@ button, [role="button"], a {
   .panel { border: 2px solid CanvasText; }
   .progress-fill { background-color: Highlight; }
   .bit-cell.bit-1 { forced-color-adjust: none; }
+}
+
+/* Shared Challenge entry and source-backed reading additions. */
+.challenge-callout {
+  width: min(1180px, calc(100% - 3rem));
+  margin: 0 auto 1rem;
+  border: 1px solid var(--green-clean);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--green-clean) 8%, var(--bg-panel));
+}
+.challenge-callout a {
+  display: block;
+  padding: .75rem 1rem;
+  color: var(--green-clean);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  text-decoration: none;
+}
+.challenge-callout a:hover { text-decoration: underline; }
+.challenge-shell { margin-top: 1.5rem; scroll-margin-top: 5rem; }
+.challenge-loading { color: var(--text-secondary); }
+.student-workspace {
+  --accent: var(--green-clean);
+  --surface: var(--bg-panel);
+  --surface-2: var(--bg-secondary);
+  --surface-3: var(--bg-panel-hover);
+  --border: var(--border-control);
+  --text: var(--text-primary);
+  --text-dim: var(--text-secondary);
+  /* The lab's legacy --text-muted was authored for larger labels. The shared
+     workspace uses its muted token at 0.58–0.68rem, where that tone misses AA
+     against the panel; keep the distinction while meeting the small-text bar. */
+  --text-muted: #aaaac0;
+}
+.reading-section {
+  width: min(1180px, calc(100% - 3rem));
+  margin: 0 auto 2rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-panel);
+}
+.reading-list { margin: 1rem 0 0; padding-left: 1.4rem; }
+.reading-list li + li { margin-top: 1rem; }
+.reading-refs { display: block; color: var(--green-clean); font-weight: 700; }
+.reading-why { margin: .35rem 0 0; color: var(--text-secondary); }
+.reading-section a {
+  color: var(--blue-info);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+@media (max-width: 560px) {
+  .challenge-callout,
+  .reading-section { width: min(100% - 1rem, 1180px); }
 }
