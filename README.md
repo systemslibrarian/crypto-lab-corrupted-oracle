@@ -13,6 +13,7 @@ The page states these limits above the generator controls and in **ABOUT**:
 - Instantiation uses `SHA-256(entropy) mod (n-1) + 1`; reseeding uses `(oldScalar + SHA-256(entropy)) mod (n-1) + 1`. These are not the standard's `Hash_df` constructions. Nonce, personalization and additional input are ignored.
 - All `securityStrength` values use P-256. The field does not select another curve or establish 192/256-bit security. Requests trim to `ceil(bits/8)` bytes; the UI requests exactly 240 bits.
 - The demo Q is `e·P` for a known scalar. Published NIST Q is shown only as a reference. Recovery follows this model's continuous output rounds; full-standard request-boundary accounting is not implemented.
+- Three of the sources under [Further Reading](#further-reading) have a scope of their own. Ye et al.: the paper's Generate/Update and mbedTLS 2.1.1 scope does not establish this repository's complete lifecycle. Cornejo and Ruhault: real implementations can hold security-critical state beyond the single scalar this teaching model displays. Chung et al.: its recovery and preservation results concern Sponge-DRBG and POSDRBG under explicit ideal-permutation and entropy assumptions, not this page's generators.
 
 Dual_EC_DRBG was removed in [SP 800-90A Rev. 1 (June 2015)](https://csrc.nist.gov/pubs/sp/800/90/a/r1/final). Do not use this educational model in production or copy it as a conforming DRBG.
 
@@ -30,12 +31,12 @@ Dual_EC_DRBG was removed in [SP 800-90A Rev. 1 (June 2015)](https://csrc.nist.go
 
 Generate random output from all three DRBGs, run NIST SP 800-22 statistical tests against each, and trigger the Dual\_EC\_DRBG backdoor attack to watch the attacker brute-force 2¹⁶ candidates, recover internal state from **two** consecutive intercepted blocks, and predict your next Generate click before you make it. You can reseed any generator and view bit heatmaps comparing output from all three algorithms — the heatmaps are painted in one colour for all three, because tinting the backdoored one red would draw a difference the bytes do not contain. The closing verdict is the tally of how many predictions actually matched, so a failed recovery reads as a failure. The curve arithmetic is real NIST P-256 with the real generator P; NIST's published Q is replaced by a demo point `Q = e·P` whose scalar we chose, since the attack needs the trapdoor — the page states this above the panels, and shows the unused real Q under **ABOUT**.
 
-The exhibits are:
+The exhibits, in page order (the numbered strip at the top links to 1 to 5), are:
 
-1. **Generator comparison** — generate HMAC-based, ChaCha20-based and simplified Dual_EC-style samples side by side, with their actual output bytes and bit maps.
-2. **Trapdoor attack theater** — intercept two consecutive truncated blocks, complete the missing coordinate bits with real P-256 arithmetic and compare ten predicted future outputs with the generator's continuation.
-3. **Statistical tests** — run four illustrated SP 800-22 tests while keeping their sample-level results separate from a construction-level security claim.
-4. **KAT and model scope** — inspect selected known-answer checks, the demonstration points and the exact differences from the historical DRBG lifecycle.
+1. **KAT and model scope** — inspect selected known-answer checks, the demonstration points and the exact differences from the historical DRBG lifecycle.
+2. **Generator comparison** — generate HMAC-based, ChaCha20-based and simplified Dual_EC-style samples side by side, with their actual output bytes and bit maps.
+3. **Trapdoor attack theater** — intercept two consecutive truncated blocks, complete the missing coordinate bits with real P-256 arithmetic and compare ten predicted future outputs with the generator's continuation.
+4. **Statistical tests** — run four illustrated SP 800-22 tests while keeping their sample-level results separate from a construction-level security claim.
 5. **Challenge** — write `predict(scenario) -> bytes` in Python. `scenario.info()` gives blocks 1 and 2, P, the demo Q and the trapdoor d (d·Q = P); you return block 3 (30 bytes). Your program completes the 16 missing bits of block 1, lifts each candidate to a curve point R, computes d·R to get the generator's next state, keeps the state that reproduces block 2, and runs one more round. To keep each game inside the 4-second limit, the 16 missing bits of block 1 are always a number below 16 (the page says so). The worked solution should win every game; without d, a random 30-byte answer wins with probability 2<sup>-240</sup>. The downloadable `python/` kit plays the same game on your own computer.
 6. **Further reading** — five primary sources connect the comparison, trapdoor mechanism, lifecycle boundary and robustness claims to the literature.
 
@@ -72,12 +73,6 @@ cd ..
 npm run test:python
 ```
 
-## Related Demos
-- [crypto-lab-drbg-arena](https://systemslibrarian.github.io/crypto-lab-drbg-arena/) — HMAC_DRBG, CTR_DRBG, and Hash_DRBG (NIST SP 800-90A) compared head to head.
-- [crypto-lab-vrf-gate](https://systemslibrarian.github.io/crypto-lab-vrf-gate/) — verifiable random functions and VDFs, randomness you can prove rather than trust.
-- [crypto-lab-phantom-vault](https://systemslibrarian.github.io/crypto-lab-phantom-vault/) — HMAC-DRBG with rejection sampling in an applied key-derivation setting.
-- [crypto-lab-chacha20-stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/) — the ChaCha20 keystream that the ChaCha20-DRBG in this demo is built on.
-
 ## Verifying the Cryptography
 
 Don't take the demo's word for it — the math is checked by an automated test suite:
@@ -91,8 +86,8 @@ TypeScript types in an isolated temporary directory; they add no dependency or
 browser debug interface. `npm run build` checks types and builds the site;
 `npm run test:a11y -- --retries=0` runs all configured functional and accessibility
 browser checks, including desktop/mobile model disclosures. `npm test` runs
-50 Vitest tests, seven independent Node controls and the Python kit's 12 tests;
-Playwright lists 29 production-browser tests. `npm run test:challenge-mutation` makes 13
+53 Vitest tests, seven independent Node controls and the Python kit's 12 tests;
+Playwright lists 30 production-browser tests. `npm run test:challenge-mutation` makes 13
 deliberate mistakes in the Challenge game (each part of the win rule, each limit, the fresh
 randomness and what `info()` discloses), proves that each one changes the production artifact
 and makes its named test fail, and verifies exact restoration.
@@ -113,13 +108,37 @@ The suite verifies, against authoritative sources:
 
 A note on speed: the backdoor search is genuinely cheap — in optimized native code it finishes in well under a second. This project runs the same elliptic-curve math from scratch in the browser with plain `BigInt` (written for clarity, not speed), so the live attack takes tens of seconds and you can watch every candidate fall in real time. The cost to an attacker who holds the secret is trivial either way.
 
-## Primary Sources
+## Further Reading
 
-- **Trapdoor attack theater and Challenge.** Daniel R. L. Brown and Kristian Gjøsteen, “A Security Analysis of the NIST SP 800-90 Elliptic Curve Random Number Generator,” IACR Cryptology ePrint Archive, Report 2007/048, 2007. [Official source (no DOI)](https://eprint.iacr.org/2007/048)
-- **Generator comparison.** Katherine Q. Ye, Matthew Green, Naphat Sanguansin, Lennart Beringer, Adam Petcher and Andrew W. Appel, “Verified Correctness and Security of mbedTLS HMAC-DRBG,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security, 2017, pp. 2007–2020. [doi:10.1145/3133956.3133974](https://doi.org/10.1145/3133956.3133974) The paper's Generate/Update and mbedTLS 2.1.1 scope does not establish this repository's complete lifecycle.
-- **Model scope.** Mario Cornejo and Sylvain Ruhault, “Characterization of Real-Life PRNGs under Partial State Corruption,” Proceedings of the 2014 ACM SIGSAC Conference on Computer and Communications Security, 2014, pp. 1004–1015. [doi:10.1145/2660267.2660377](https://doi.org/10.1145/2660267.2660377) Real implementations can hold security-critical state beyond the single scalar this teaching model displays.
-- **Model lifecycle and Challenge boundary.** Elaine B. Barker and John M. Kelsey, “Recommendation for Random Number Generation Using Deterministic Random Bit Generators,” NIST Special Publication 800-90A Revision 1, 2015. [doi:10.6028/NIST.SP.800-90Ar1](https://doi.org/10.6028/NIST.SP.800-90Ar1)
-- **Statistical-test interpretation and robustness scope.** Woohyuk Chung, Seongha Hwang, Hwigyeom Kim and Jooyoung Lee, “Enhancing Provable Security and Efficiency of Permutation-Based DRBGs,” Lecture Notes in Computer Science, 2025, pp. 467–496. [doi:10.1007/978-3-032-01901-1_15](https://doi.org/10.1007/978-3-032-01901-1_15) Its recovery and preservation results concern Sponge-DRBG and POSDRBG under explicit ideal-permutation and entropy assumptions, not this page's generators.
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Trapdoor attack theater, Challenge.** Daniel R. L. Brown and Kristian Gjøsteen, “A Security Analysis of the NIST SP 800-90 Elliptic Curve Random Number Generator,” IACR Cryptology ePrint Archive, Report 2007/048, 2007. [Official source (no DOI)](https://eprint.iacr.org/2007/048). Trapdoor attack theater: The point-completion and secret-relation analysis is the mathematical mechanism reconstructed by the trapdoor theater. Challenge: A security analysis of the elliptic-curve generator that this Challenge models.
+- **Generator comparison.** Katherine Q. Ye, Matthew Green, Naphat Sanguansin, Lennart Beringer, Adam Petcher and Andrew W. Appel, “Verified Correctness and Security of mbedTLS HMAC-DRBG,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security, 2017, pp. 2007–2020. [doi:10.1145/3133956.3133974](https://doi.org/10.1145/3133956.3133974). Generator comparison: The proof and functional-correctness scope separates selected HMAC-DRBG guarantees from Instantiate, Reseed, fork and side-channel claims.
+- **Model scope.** Mario Cornejo and Sylvain Ruhault, “Characterization of Real-Life PRNGs under Partial State Corruption,” Proceedings of the 2014 ACM SIGSAC Conference on Computer and Communications Security, 2014, pp. 1004–1015. [doi:10.1145/2660267.2660377](https://doi.org/10.1145/2660267.2660377). Model scope: The real-implementation study shows why one recovered scalar is not automatically every security-critical state component.
+- **Model scope, Challenge.** Elaine B. Barker and John M. Kelsey, “Recommendation for Random Number Generation Using Deterministic Random Bit Generators,” NIST Special Publication 800-90A Revision 1, 2015. [doi:10.6028/NIST.SP.800-90Ar1](https://doi.org/10.6028/NIST.SP.800-90Ar1). Model scope: Sections eight through ten define the retained DRBG lifecycle and make clear which historical Dual_EC details this page does not implement. Challenge: The 2015 revision of the standard no longer contains Dual_EC_DRBG; read it for the generators that remain.
+- **Generator comparison, Statistical tests.** Woohyuk Chung, Seongha Hwang, Hwigyeom Kim and Jooyoung Lee, “Enhancing Provable Security and Efficiency of Permutation-Based DRBGs,” Lecture Notes in Computer Science, 2025, pp. 467–496. [doi:10.1007/978-3-032-01901-1_15](https://doi.org/10.1007/978-3-032-01901-1_15). Generator comparison: The recovery and preservation definitions show how explicit entropy and query assumptions differ from a visual generator comparison. Statistical tests: The security model asks recovery and preservation questions that sample-level statistical tests cannot answer.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [DRBG Arena](https://systemslibrarian.github.io/crypto-lab-drbg-arena/)
+- [VRF Gate](https://systemslibrarian.github.io/crypto-lab-vrf-gate/)
+- [Phantom Vault](https://systemslibrarian.github.io/crypto-lab-phantom-vault/)
+- [ChaCha20 Stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+How the related labs connect to this one:
+
+- [crypto-lab-drbg-arena](https://systemslibrarian.github.io/crypto-lab-drbg-arena/) — HMAC_DRBG, CTR_DRBG, and Hash_DRBG (NIST SP 800-90A) compared head to head.
+- [crypto-lab-vrf-gate](https://systemslibrarian.github.io/crypto-lab-vrf-gate/) — verifiable random functions and VDFs, randomness you can prove rather than trust.
+- [crypto-lab-phantom-vault](https://systemslibrarian.github.io/crypto-lab-phantom-vault/) — HMAC-DRBG with rejection sampling in an applied key-derivation setting.
+- [crypto-lab-chacha20-stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/) — the ChaCha20 keystream that the ChaCha20-DRBG in this demo is built on.
 
 ---
 

@@ -19,7 +19,7 @@ import { runKATSummary } from '../kat/runner';
 import { renderBitHeatmap } from './visualizer';
 import { createAttackTheater } from './attack-theater';
 import { recoverState } from '../attack/state-recovery';
-import { readingSectionMarkup } from '../reading';
+import { createExhibitStrip, trackExhibitStrip } from './strip';
 
 function toHex(bytes: Uint8Array): string {
   return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -55,22 +55,9 @@ export async function initUI(): Promise<void> {
   skipLink.textContent = 'Skip to content';
   app.appendChild(skipLink);
 
-  // Nav / controls bar (KAT / ABOUT) — sits above the hero
-  const controls = document.createElement('div');
-  controls.style.cssText = 'position:relative;display:flex;align-items:center;justify-content:flex-end;padding:1rem 1.5rem 0;flex-wrap:wrap;gap:0.5rem';
-  controls.innerHTML = `
-    <nav style="display:flex;gap:0.5rem" aria-label="Main navigation">
-      <button class="btn" id="btn-kat" aria-label="KAT: view Known Answer Test results">KAT</button>
-      <button class="btn" id="btn-about" aria-label="About this demonstration">ABOUT</button>
-    </nav>
-  `;
-
-  app.appendChild(controls);
-
   // Fleet-standard hero (title block left, "why it matters" right)
   const hero = document.createElement('header');
   hero.className = 'cl-hero';
-  hero.style.cssText = 'padding:0 1.5rem';
   hero.innerHTML = `
     <div class="cl-hero-main">
       <h1 class="cl-hero-title">Corrupted Oracle</h1>
@@ -89,10 +76,12 @@ export async function initUI(): Promise<void> {
   challengeCallout.innerHTML = '<a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>';
   app.appendChild(challengeCallout);
 
+  const strip = createExhibitStrip();
+  app.appendChild(strip);
+
   // Main content
   const main = document.createElement('main');
   main.id = 'main-content';
-  main.style.cssText = 'padding:1rem 1.5rem;flex:1';
 
   // ─── Intro Section ─────────────────────────────────────────────
   const intro = document.createElement('section');
@@ -124,11 +113,17 @@ export async function initUI(): Promise<void> {
   `;
   main.appendChild(intro);
 
+  // KAT and model scope: the limits note, then the two buttons that open the
+  // known-answer results and the full account of the model.
+  const scopeExhibit = document.createElement('section');
+  scopeExhibit.id = 'kat-and-model-scope';
+  scopeExhibit.style.marginBottom = '1.5rem';
+
   const modelScope = document.createElement('aside');
   modelScope.id = 'dual-ec-model-scope';
   modelScope.setAttribute('role', 'note');
   modelScope.setAttribute('aria-label', 'Dual_EC model limits');
-  modelScope.style.cssText = 'border:1px solid var(--amber-warn);padding:1rem;margin-bottom:1.5rem;font-size:0.85rem;line-height:1.7;color:var(--text-primary)';
+  modelScope.style.cssText = 'border:1px solid var(--amber-warn);padding:1rem;margin-bottom:0.75rem;font-size:0.85rem;line-height:1.7;color:var(--text-primary)';
   modelScope.innerHTML = `
     <strong>Dual_EC-style educational model — not the complete NIST DRBG.</strong>
     Real P-256 arithmetic, a demo Q and the trapdoor are implemented. This model omits the
@@ -140,7 +135,18 @@ export async function initUI(): Promise<void> {
     security-critical part of its state is updated correctly.
     Do not copy this model as a standards-conforming or production generator.
   `;
-  main.appendChild(modelScope);
+  scopeExhibit.appendChild(modelScope);
+
+  const controls = document.createElement('div');
+  controls.setAttribute('role', 'group');
+  controls.setAttribute('aria-label', 'KAT and model scope');
+  controls.style.cssText = 'display:flex;flex-wrap:wrap;gap:0.5rem';
+  controls.innerHTML = `
+    <button class="btn" id="btn-kat" aria-label="KAT: view Known Answer Test results">KAT</button>
+    <button class="btn" id="btn-about" aria-label="About this demonstration">ABOUT</button>
+  `;
+  scopeExhibit.appendChild(controls);
+  main.appendChild(scopeExhibit);
 
   // Three-panel grid
   const panelGrid = document.createElement('div');
@@ -176,11 +182,28 @@ export async function initUI(): Promise<void> {
   panelGrid.appendChild(dualEcPanel.container);
   main.appendChild(panelGrid);
 
-  // Attack theater container (below Dual_EC panel)
+  // Attack theater (below the Dual_EC panel). The heading is always there, so
+  // the exhibit strip can reach this exhibit; the container under it stays
+  // hidden and empty until an attack is triggered.
+  const theaterExhibit = document.createElement('section');
+  theaterExhibit.id = 'attack-theater';
+  theaterExhibit.setAttribute('aria-label', 'Trapdoor attack theater');
+  theaterExhibit.style.marginBottom = '1.5rem';
+  theaterExhibit.innerHTML = `
+    <div class="panel">
+      <h2 class="panel-header" style="font-size:0.85rem">Trapdoor attack theater</h2>
+      <p style="font-size:0.8rem;line-height:1.6;color:var(--text-secondary)">
+        Press TRIGGER ATTACK on the Dual_EC_DRBG panel above to run it here: intercept two consecutive
+        truncated blocks, complete the missing coordinate bits with real P-256 arithmetic and compare
+        ten predicted future outputs with the generator's continuation.
+      </p>
+    </div>
+  `;
+  main.appendChild(theaterExhibit);
   const attackContainer = document.createElement('div');
   attackContainer.id = 'attack-container';
   attackContainer.style.display = 'none';
-  main.appendChild(attackContainer);
+  theaterExhibit.appendChild(attackContainer);
 
   // Statistical tests section
   const statsSection = document.createElement('section');
@@ -249,13 +272,6 @@ export async function initUI(): Promise<void> {
 
   app.appendChild(main);
 
-  const reading = document.createElement('section');
-  reading.id = 'lecture-reading';
-  reading.className = 'reading-section';
-  reading.setAttribute('aria-labelledby', 'lecture-reading-title');
-  reading.innerHTML = readingSectionMarkup();
-  app.appendChild(reading);
-
   let mounting: Promise<void> | undefined;
   const mountChallenge = (): Promise<void> => {
     if (mounting) return mounting;
@@ -287,6 +303,27 @@ export async function initUI(): Promise<void> {
     }, { rootMargin: '300px 0px' });
     observer.observe(challenge);
   }
+
+  trackExhibitStrip(strip);
+  // The exhibits are drawn by this script, so a shared link to one of them, or
+  // to Further reading below them, may not have landed by itself. (#challenge
+  // has its own route above.) #lecture-reading is the address Further reading
+  // had before it moved to #further-reading.
+  const landOnLinkedSection = (): void => {
+    if (location.hash === '#lecture-reading') history.replaceState(null, '', '#further-reading');
+    const linked = document.getElementById(location.hash.slice(1));
+    if (!linked || linked === challenge) return;
+    if (main.contains(linked)) linked.scrollIntoView({ block: 'start' });
+    if (linked.id === 'further-reading') {
+      linked.scrollIntoView({ block: 'start' });
+      // The Challenge loads just above and pushes the list down: land again after it.
+      void mountChallenge().then(() => {
+        if (location.hash === '#further-reading') linked.scrollIntoView({ block: 'start' });
+      });
+    }
+  };
+  window.addEventListener('hashchange', landOnLinkedSection);
+  landOnLinkedSection();
 
   // ─── Initialize DRBGs ────────────────────────────────────────────
   const entropy = await harvestEntropy(48);

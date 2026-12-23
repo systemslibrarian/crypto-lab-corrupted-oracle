@@ -10,7 +10,7 @@ const LINKS = [
 
 test('Further reading is visible outside main with pinned matching links', async ({ page }) => {
   await page.goto('.');
-  const section = page.locator('#lecture-reading');
+  const section = page.locator('#further-reading');
   await expect(section.getByRole('heading', { name: 'Further reading' })).toBeVisible();
   expect(await section.evaluate((node) => node.closest('main') === null)).toBe(true);
   const links = section.locator('a');
@@ -19,12 +19,22 @@ test('Further reading is visible outside main with pinned matching links', async
     await expect(links.nth(index)).toHaveText(LINKS[index]![0]);
     await expect(links.nth(index)).toHaveAttribute('href', LINKS[index]![1]);
   }
-  await expect(section.locator('[data-paper-id]')).toHaveCount(LINKS.length);
+  await expect(section.locator('ul > li')).toHaveCount(LINKS.length);
 });
 
 test('Further reading remains visible when a Challenge deep link is active', async ({ page }) => {
   await page.goto('./#challenge');
   await expect(page.locator('#student-code')).toBeVisible({ timeout: 180_000 });
-  await expect(page.locator('#lecture-reading')).toBeVisible();
-  await expect(page.locator('#lecture-reading .reading-list')).toHaveAttribute('data-component-release', '2026.12.10.1');
+  await expect(page.locator('#further-reading')).toBeVisible();
+  await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.10.1');
+});
+
+test('the old address #lecture-reading still lands on Further reading, under the top bar', async ({ page }) => {
+  await page.goto('./#lecture-reading');
+  await expect(page).toHaveURL(/#further-reading$/);
+  // The Challenge above loads by itself and pushes the list down; the page lands again after it.
+  await expect(page.locator('#student-code')).toBeAttached({ timeout: 180_000 });
+  await expect(page.locator('#further-reading > h2')).toBeInViewport();
+  const bar = (await page.locator('header.cl-topbar').boundingBox())!;
+  await expect.poll(async () => (await page.locator('#further-reading').boundingBox())!.y).toBeGreaterThanOrEqual(bar.height - 1);
 });

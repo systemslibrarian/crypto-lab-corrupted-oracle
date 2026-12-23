@@ -146,12 +146,43 @@
          handling; nothing here does. The container is now a plain div and the
          page's real structure (`<main id="main-content">`, `<nav>`, the panel
          `role="region"`) does the work. -->
-    <div id="app"></div>
+    <!-- One content column: the lab (hero, strip and <main>, drawn into #app), then Further reading,
+         Related demos and the verse, so all of them share the exhibits' left and right edges. -->
+    <div class="page-column">
+      <div id="app"></div>
+<!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Trapdoor attack theater, Challenge.</strong> Daniel R. L. Brown and Kristian Gjøsteen, “A Security Analysis of the NIST SP 800-90 Elliptic Curve Random Number Generator,” IACR Cryptology ePrint Archive, Report 2007/048, 2007. <a href="https://eprint.iacr.org/2007/048" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Trapdoor attack theater: The point-completion and secret-relation analysis is the mathematical mechanism reconstructed by the trapdoor theater. Challenge: A security analysis of the elliptic-curve generator that this Challenge models.</li>
+      <li><strong>Generator comparison.</strong> Katherine Q. Ye, Matthew Green, Naphat Sanguansin, Lennart Beringer, Adam Petcher and Andrew W. Appel, “Verified Correctness and Security of mbedTLS HMAC-DRBG,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security, 2017, pp. 2007–2020. <a href="https://doi.org/10.1145/3133956.3133974" target="_blank" rel="noopener noreferrer">doi:10.1145/3133956.3133974</a>. Generator comparison: The proof and functional-correctness scope separates selected HMAC-DRBG guarantees from Instantiate, Reseed, fork and side-channel claims.</li>
+      <li><strong>Model scope.</strong> Mario Cornejo and Sylvain Ruhault, “Characterization of Real-Life PRNGs under Partial State Corruption,” Proceedings of the 2014 ACM SIGSAC Conference on Computer and Communications Security, 2014, pp. 1004–1015. <a href="https://doi.org/10.1145/2660267.2660377" target="_blank" rel="noopener noreferrer">doi:10.1145/2660267.2660377</a>. Model scope: The real-implementation study shows why one recovered scalar is not automatically every security-critical state component.</li>
+      <li><strong>Model scope, Challenge.</strong> Elaine B. Barker and John M. Kelsey, “Recommendation for Random Number Generation Using Deterministic Random Bit Generators,” NIST Special Publication 800-90A Revision 1, 2015. <a href="https://doi.org/10.6028/NIST.SP.800-90Ar1" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.SP.800-90Ar1</a>. Model scope: Sections eight through ten define the retained DRBG lifecycle and make clear which historical Dual_EC details this page does not implement. Challenge: The 2015 revision of the standard no longer contains Dual_EC_DRBG; read it for the generators that remain.</li>
+      <li><strong>Generator comparison, Statistical tests.</strong> Woohyuk Chung, Seongha Hwang, Hwigyeom Kim and Jooyoung Lee, “Enhancing Provable Security and Efficiency of Permutation-Based DRBGs,” Lecture Notes in Computer Science, 2025, pp. 467–496. <a href="https://doi.org/10.1007/978-3-032-01901-1_15" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-032-01901-1_15</a>. Generator comparison: The recovery and preservation definitions show how explicit entropy and query assumptions differ from a visual generator comparison. Statistical tests: The security model asks recovery and preservation questions that sample-level statistical tests cannot answer.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-drbg-arena/">DRBG Arena</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-vrf-gate/">VRF Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-phantom-vault/">Phantom Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-chacha20-stream/">ChaCha20 Stream</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+      <footer class="scripture-footer">
+        <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+      </footer>
+    </div>
     <div id="sr-announcer" aria-live="assertive" aria-atomic="true" class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0"></div>
-    <footer style="text-align:center; padding: 1.5rem; font-size: 0.85rem; color: var(--text-secondary); margin-top: 2rem;">
-      <p class="related-demos">Related demos: <a href="https://systemslibrarian.github.io/crypto-lab-drbg-arena/">drbg-arena</a> · <a href="https://systemslibrarian.github.io/crypto-lab-vrf-gate/">vrf-gate</a> · <a href="https://systemslibrarian.github.io/crypto-lab-phantom-vault/">phantom-vault</a> · <a href="https://systemslibrarian.github.io/crypto-lab-chacha20-stream/">chacha20-stream</a></p>
-      Whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31
-    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

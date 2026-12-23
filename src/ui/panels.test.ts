@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { formatPValue, initUI } from './panels';
 
 function tick(ms = 0): Promise<void> {
@@ -26,6 +26,48 @@ describe('UI wiring (smoke test, no attack)', () => {
     expect(document.body.textContent).toContain('ChaCha20-DRBG');
     expect(document.body.textContent).toContain('Dual_EC_DRBG');
     expect(buttonByText('TRIGGER ATTACK')).toBeDefined();
+  });
+
+  it('the exhibit strip names every exhibit in page order and each link has its target', async () => {
+    await initUI();
+    expect(document.querySelector('.challenge-callout + nav.exhibit-strip + main')).not.toBeNull();
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.exhibit-strip-item'));
+    expect(links.map((link) => link.textContent?.trim())).toEqual([
+      '01 KAT and model scope', '02 Generator comparison', '03 Trapdoor attack theater', '04 Statistical tests', '05 Challenge',
+    ]);
+    expect(links.every((link) => link.querySelector('[aria-hidden="true"]')?.textContent?.match(/^\d\d$/))).toBe(true);
+    const targets = links.map((link) => document.getElementById(link.getAttribute('href')!.slice(1))!);
+    for (const [index, target] of targets.entries()) {
+      expect(target.closest('main')).not.toBeNull();
+      if (index > 0) expect(targets[index - 1]!.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(document.querySelector<HTMLElement>('#attack-theater > #attack-container')!.style.display).toBe('none');
+  });
+
+  it('the old address #lecture-reading lands on Further reading, on load and later', async () => {
+    const reading = document.createElement('section');
+    reading.id = 'further-reading';
+    document.body.append(reading);
+    // For each landing: was the Challenge above it already drawn?
+    const landings: boolean[] = [];
+    reading.scrollIntoView = () => { landings.push(document.querySelector('#challenge .challenge-loading') === null); };
+    history.replaceState(null, '', '#lecture-reading');
+    try {
+      await initUI();
+      expect(location.hash).toBe('#further-reading');
+      expect(landings[0]).toBe(false);
+      // It lands again once the Challenge has been drawn and has pushed the list down.
+      await vi.waitFor(() => expect(landings.at(-1)).toBe(true), { timeout: 4_000 });
+      landings.length = 0;
+      history.replaceState(null, '', '#lecture-reading');
+      window.dispatchEvent(new Event('hashchange'));
+      expect(location.hash).toBe('#further-reading');
+      expect(landings.length).toBeGreaterThan(0);
+      await tick();
+    } finally {
+      history.replaceState(null, '', location.pathname);
+      reading.remove();
+    }
   });
 
   it('Generate produces hex output', async () => {

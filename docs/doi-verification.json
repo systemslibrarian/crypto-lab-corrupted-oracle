@@ -1,0 +1,71 @@
+{
+  "checkedUtc": "2026-12-13",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 13 December 2026 DOI metadata check already recorded in this repository. No new lookup was made when this file was written.",
+  "records": [
+    {
+      "doi": "10.1145/3133956.3133974",
+      "title": "Verified Correctness and Security of mbedTLS HMAC-DRBG",
+      "authors": [
+        "Katherine Q. Ye",
+        "Matthew Green",
+        "Naphat Sanguansin",
+        "Lennart Beringer",
+        "Adam Petcher",
+        "Andrew W. Appel"
+      ],
+      "year": 2017,
+      "venue": "Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security",
+      "pages": "2007-2020",
+      "catalogId": "ARX-1708.08542v1",
+      "citation": "Katherine Q. Ye, Matthew Green, Naphat Sanguansin, Lennart Beringer, Adam Petcher and Andrew W. Appel, “Verified Correctness and Security of mbedTLS HMAC-DRBG,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security, 2017, pp. 2007–2020.",
+      "metadataSource": "DOI metadata, as recorded in this repository on 13 December 2026",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1145/2660267.2660377",
+      "title": "Characterization of Real-Life PRNGs under Partial State Corruption",
+      "authors": [
+        "Mario Cornejo",
+        "Sylvain Ruhault"
+      ],
+      "year": 2014,
+      "venue": "Proceedings of the 2014 ACM SIGSAC Conference on Computer and Communications Security",
+      "pages": "1004-1015",
+      "catalogId": "CL11360",
+      "citation": "Mario Cornejo and Sylvain Ruhault, “Characterization of Real-Life PRNGs under Partial State Corruption,” Proceedings of the 2014 ACM SIGSAC Conference on Computer and Communications Security, 2014, pp. 1004–1015.",
+      "metadataSource": "DOI metadata, as recorded in this repository on 13 December 2026",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.6028/NIST.SP.800-90Ar1",
+      "title": "Recommendation for Random Number Generation Using Deterministic Random Bit Generators",
+      "authors": [
+        "Elaine B. Barker",
+        "John M. Kelsey"
+      ],
+      "year": 2015,
+      "venue": "NIST Special Publication 800-90A Revision 1",
+      "catalogId": "CL11482",
+      "citation": "Elaine B. Barker and John M. Kelsey, “Recommendation for Random Number Generation Using Deterministic Random Bit Generators,” NIST Special Publication 800-90A Revision 1, 2015.",
+      "metadataSource": "DOI metadata, as recorded in this repository on 13 December 2026",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1007/978-3-032-01901-1_15",
+      "title": "Enhancing Provable Security and Efficiency of Permutation-Based DRBGs",
+      "authors": [
+        "Woohyuk Chung",
+        "Seongha Hwang",
+        "Hwigyeom Kim",
+        "Jooyoung Lee"
+      ],
+      "year": 2025,
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "467-496",
+      "catalogId": "CL7161",
+      "citation": "Woohyuk Chung, Seongha Hwang, Hwigyeom Kim and Jooyoung Lee, “Enhancing Provable Security and Efficiency of Permutation-Based DRBGs,” Lecture Notes in Computer Science, 2025, pp. 467–496.",
+      "metadataSource": "DOI metadata, as recorded in this repository on 13 December 2026",
+      "checkedUtc": "2026-12-13"
+    }
+  ]
+}
