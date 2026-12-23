@@ -9,158 +9,154 @@ import {
   DEMO_Q,
   NIST_P,
   bigintToBytes,
+  bytesToBigint,
   dualEcGenerate,
+  recoverY,
+  scalarMult,
+  scalarMultQ,
+  type ECPoint,
 } from '../algorithms/dual-ec-drbg';
-import { recoverState } from '../attack/state-recovery';
 
+/** One block of the model: an x-coordinate without its top 16 bits. */
+export const BLOCK_BYTES = 30;
+/** The bits that the generator cuts off each x-coordinate. */
+export const MISSING_BITS = 16;
 /**
- * The shared runner enforces a four-second deadline outside its Worker. These
- * independently generated states preserve the full 16-bit completion game but
- * place the unique matching prefix in the first sixteen candidates, so the
- * existing educational P-256 implementation—not a replacement cipher—can be
- * called inside that deadline. The page discloses this conditional teaching
- * distribution. Consecutive trials walk the shuffled pool without replacement.
+ * Every game picks a state whose first block has its 16 missing bits below this
+ * number, so a program finds the right value within 16 tries and stays far
+ * inside the four-second limit. The page and the kit say so.
  */
-export const FAST_SCENARIO_SEEDS = [
-  4312n, 6700n, 9659n, 10549n, 16854n, 20611n, 23504n, 25483n,
-  25830n, 28613n, 33888n, 38891n, 44457n, 56112n, 61155n, 77738n,
-  79673n, 82317n, 82760n, 94748n, 97369n, 105576n, 109890n, 110661n,
-  119825n, 122147n, 128501n, 131703n, 135019n, 145885n, 149076n, 149858n,
-  151891n, 158353n, 159461n, 163768n, 165431n, 169880n, 176088n, 178644n,
-  188400n, 195808n, 211875n, 216660n, 218821n, 228648n, 232657n, 232789n,
-  239013n, 239439n, 250167n, 251641n, 254933n, 258078n, 261285n, 264600n,
-  266039n, 274969n, 279150n, 280828n, 281244n, 281678n, 282499n, 286010n,
-] as const;
+export const PREFIX_BELOW = 16;
+/** scenario.info() may be called this many times in one game. */
+export const INFO_LIMIT = 8;
 
 export interface PredictionPlatform {
-  nextSeed(): bigint;
-}
-
-let poolPosition = -1;
-let poolStep = 17;
-
-function randomWord(): number {
-  return crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
+  randomBytes(length: number): Uint8Array;
 }
 
 const webPlatform: PredictionPlatform = {
-  nextSeed(): bigint {
-    if (poolPosition < 0) {
-      poolPosition = randomWord() % FAST_SCENARIO_SEEDS.length;
-      const oddSteps = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31];
-      poolStep = oddSteps[randomWord() % oddSteps.length] ?? 17;
-    } else {
-      poolPosition = (poolPosition + poolStep) % FAST_SCENARIO_SEEDS.length;
-    }
-    return FAST_SCENARIO_SEEDS[poolPosition] ?? FAST_SCENARIO_SEEDS[0];
-  },
+  randomBytes: (length) => crypto.getRandomValues(new Uint8Array(length)),
 };
 
-function strictPrediction(raw: unknown): Uint8Array {
-  if (!(raw instanceof Uint8Array)) {
-    throw new TypeError('predict(scenario) must return bytes, not a list, text or number.');
-  }
-  if (raw.length !== 30) {
-    throw new TypeError(`predict(scenario) must return exactly 30 bytes; received ${raw.length}.`);
-  }
-  return raw.slice();
+/** Three blocks in a row of the model, and the block after them. */
+export interface PredictionScenario {
+  readonly output1: Uint8Array;
+  readonly output2: Uint8Array;
+  readonly next: Uint8Array;
+  readonly after: Uint8Array;
+  readonly hiddenPrefix: number;
 }
 
-const PREFIX_CHUNK_SIZE = 4_096;
+/** The model's own truncation (see dualEcGenerate): drop the top two bytes. */
+const truncated = (x: bigint): Uint8Array => bigintToBytes(x, 32).slice(2);
 
-function exactPrefixChunk(argument: unknown, start: number): readonly number[] {
-  if (!Array.isArray(argument) || argument.length !== PREFIX_CHUNK_SIZE) {
-    throw new TypeError('Call scan_prefixes with the next ordered chunk of exactly 4,096 prefixes.');
+/**
+ * The scenario whose first block comes from the output point R1 = s1·Q.
+ * The state after it is s2 = x(s1·P) = x(d·R1), because d·Q = P. Blocks 2 and 3
+ * are then exactly what dualEcGenerate gives from that state (a unit test
+ * checks this against real generator runs).
+ */
+export function scenarioFromOutputPoint(r1: ECPoint): PredictionScenario {
+  const s2 = scalarMult(DEMO_BACKDOOR_D, r1).x;
+  const third = dualEcGenerate(s2, NIST_P, DEMO_Q);
+  const fourth = dualEcGenerate(third.nextState, NIST_P, DEMO_Q);
+  return {
+    output1: truncated(r1.x),
+    output2: truncated(scalarMultQ(s2, DEMO_Q).x),
+    next: third.output,
+    after: fourth.output,
+    hiddenPrefix: Number(r1.x >> 240n),
+  };
+}
+
+/**
+ * A fresh random output point R1 whose 16 hidden bits are below 16: an
+ * x-coordinate from crypto randomness, kept only when it is on the curve, and a
+ * random choice between its two y values. Each try succeeds about half the time.
+ */
+export function drawOutputPoint(platform: PredictionPlatform = webPlatform): ECPoint {
+  for (let attempt = 0; attempt < 256; attempt += 1) {
+    const data = platform.randomBytes(33);
+    data[0] = 0;
+    data[1] &= 0x0f;
+    const x = bytesToBigint(data.slice(0, 32));
+    const ys = recoverY(x);
+    if (ys) return { x, y: ys[data[32]! & 1]! };
   }
-  for (let index = 0; index < argument.length; index += 1) {
-    const prefix = start + index;
-    if (argument[index] !== prefix) {
-      throw new TypeError(`scan_prefixes expects prefix ${prefix} at position ${index} of this chunk.`);
-    }
+  throw new Error('No random x-coordinate was on the curve in 256 tries.');
+}
+
+function readPrediction(raw: unknown): Uint8Array {
+  if (!(raw instanceof Uint8Array)) {
+    throw new TypeError('predict(scenario) must return bytes (30 of them), not a list, text or number.');
   }
-  return argument as number[];
+  if (raw.length !== BLOCK_BYTES) {
+    throw new TypeError(`predict(scenario) must return exactly 30 bytes, but it returned ${raw.length}.`);
+  }
+  return Uint8Array.from(raw);
 }
 
 function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
   return left.length === right.length && left.every((byte, index) => byte === right[index]);
 }
 
-/** A fresh two-output prediction game over the lab's authoritative model. */
-export function createPredictionChallenge(
-  platform: PredictionPlatform = webPlatform,
-): StudentGame<Uint8Array> {
-  const seed = platform.nextSeed();
-  if (typeof seed !== 'bigint' || seed <= 0n) throw new Error('Prediction platform returned an invalid state.');
-  const first = dualEcGenerate(seed, NIST_P, DEMO_Q);
-  const second = dualEcGenerate(first.nextState, NIST_P, DEMO_Q);
-  const next = dualEcGenerate(second.nextState, NIST_P, DEMO_Q);
-  const hiddenPrefix = Number(first.rPoint.x >> 240n);
-  if (!Number.isInteger(hiddenPrefix) || hiddenPrefix < 0 || hiddenPrefix >= 16) {
-    throw new Error('The fast teaching state does not satisfy its declared prefix condition.');
+export const WIN_DETAIL = 'Your 30 bytes are the hidden third block. You used d to turn block 1 into the generator’s next state.';
+
+/** Why an answer of the right shape lost, in plain words. */
+export function explainLoss(candidate: Uint8Array, scenario: PredictionScenario): string {
+  if (equalBytes(candidate, scenario.output2)) return 'You returned block 2, which the game showed you. Return the block that comes after it.';
+  if (equalBytes(candidate, scenario.output1)) return 'You returned block 1, which the game showed you. Return the third block.';
+  if (equalBytes(candidate, scenario.after)) return 'You returned the block after the third one: your program ran the generator one round too many.';
+  return 'Your 30 bytes are not the third block. Check each step: the 16 missing bits, the point on the curve, d·R, the check against block 2, and one more round.';
+}
+
+export interface PredictionOptions {
+  readonly platform?: PredictionPlatform;
+  /** Tests only: start from this output point instead of a random one. */
+  readonly outputPoint?: ECPoint;
+}
+
+/** A fresh prediction game over the lab's Dual_EC-style model. */
+export function createPredictionChallenge(options: PredictionOptions = {}): StudentGame<Uint8Array> {
+  const scenario = scenarioFromOutputPoint(options.outputPoint ?? drawOutputPoint(options.platform));
+  if (!Number.isInteger(scenario.hiddenPrefix) || scenario.hiddenPrefix < 0 || scenario.hiddenPrefix >= PREFIX_BELOW) {
+    throw new Error('The first block’s hidden bits are not below 16.');
   }
-  let nextPrefix = 0;
-  let savedPrediction: Uint8Array | undefined;
 
   return createBudgetedGame({
-    budget: 16,
-    publicLimit: 1,
+    budget: 0,
+    publicLimit: INFO_LIMIT,
     methods: {
       info: {
         counted: false,
         run(argument): WireValue {
-          if (argument !== null) throw new TypeError('Call info(None).');
+          if (!Array.isArray(argument) || argument.length !== 0) {
+            throw new TypeError('Call scenario.info() with no arguments.');
+          }
           return {
-            output_1: first.output.slice(),
-            output_2: second.output.slice(),
-            missing_prefix_bits: 16,
-            candidate_count: 65_536,
-            prefix_chunk_size: PREFIX_CHUNK_SIZE,
+            output_1: scenario.output1.slice(),
+            output_2: scenario.output2.slice(),
             p_x: bigintToBytes(NIST_P.x, 32),
             p_y: bigintToBytes(NIST_P.y, 32),
             q_x: bigintToBytes(DEMO_Q.x, 32),
             q_y: bigintToBytes(DEMO_Q.y, 32),
-            inverse_trapdoor_d: bigintToBytes(DEMO_BACKDOOR_D, 32),
+            d: bigintToBytes(DEMO_BACKDOOR_D, 32),
+            missing_bits: MISSING_BITS,
+            prefix_below: PREFIX_BELOW,
           };
         },
       },
-      scan_prefixes: {
-        counted: true,
-        async run(argument): Promise<WireValue> {
-          exactPrefixChunk(argument, nextPrefix);
-          if (nextPrefix === 0) {
-            const recovered = await recoverState(
-              first.output,
-              second.output,
-              DEMO_BACKDOOR_D,
-              NIST_P,
-              DEMO_Q,
-              undefined,
-              1,
-            );
-            if (!recovered.success || recovered.predictedOutputs.length !== 1) {
-              throw new Error('The authoritative P-256 completion scan found no unique prediction.');
-            }
-            savedPrediction = recovered.predictedOutputs[0]!.slice();
-          }
-          nextPrefix += PREFIX_CHUNK_SIZE;
-          if (nextPrefix < 65_536) return null;
-          if (!savedPrediction) throw new Error('The authoritative P-256 completion scan produced no prediction.');
-          return savedPrediction.slice();
-        },
-      },
     },
-    parseResult: strictPrediction,
+    parseResult: readPrediction,
     judge(candidate) {
-      const won = equalBytes(candidate, next.output);
+      const won = equalBytes(candidate, scenario.next);
       return {
         won,
-        title: won ? 'Next Dual_EC-style block predicted' : 'Prediction did not match',
-        detail: won
-          ? 'The returned 30 bytes match the next output of this fresh continuous-state teaching scenario.'
-          : 'The returned bytes do not match the next output. Enumerate every missing prefix and return the authoritative scan result.',
+        title: won ? 'Third block predicted' : 'Prediction did not match',
+        detail: won ? WIN_DETAIL : explainLoss(candidate, scenario),
         record: {
-          enumerated_prefixes: 65_536,
-          returned_bytes: candidate.length,
+          hidden_prefix: scenario.hiddenPrefix,
+          matched: won,
         },
       };
     },

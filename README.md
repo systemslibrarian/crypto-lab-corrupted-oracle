@@ -2,7 +2,7 @@
 
 ## What It Is
 
-Corrupted Oracle compares **HMAC-DRBG** (NIST SP 800-90A §10.1.2) and an educational **ChaCha20-based generator** (using the RFC 8439 primitive) with a **simplified Dual_EC-style educational model**. The model uses real P-256 elliptic curve arithmetic and a live trapdoor attack inspired by the historical Dual_EC_DRBG construction. It is not an implementation of the complete January 2012 SP 800-90A §10.3.1 lifecycle. It shows why passing statistical tests does not establish unpredictability: knowledge of the secret relationship between P and Q can recover the model's internal state and predict subsequent output until reseeding. Its **Challenge** runs student-written Python against fresh teaching scenarios, requiring an exhaustive 16-bit completion search in bounded chunks and measuring exact next-block predictions.
+Corrupted Oracle compares **HMAC-DRBG** (NIST SP 800-90A §10.1.2) and an educational **ChaCha20-based generator** (using the RFC 8439 primitive) with a **simplified Dual_EC-style educational model**. The model uses real P-256 elliptic curve arithmetic and a live trapdoor attack inspired by the historical Dual_EC_DRBG construction. It is not an implementation of the complete January 2012 SP 800-90A §10.3.1 lifecycle. It shows why passing statistical tests does not establish unpredictability: knowledge of the secret relationship between P and Q can recover the model's internal state and predict subsequent output until reseeding. Its **Challenge** asks you to write the trapdoor attack yourself in Python: from two blocks of a generator started in a fresh random state, and the trapdoor d, predict the third block exactly.
 
 ## Model Scope
 
@@ -36,7 +36,7 @@ The exhibits are:
 2. **Trapdoor attack theater** — intercept two consecutive truncated blocks, complete the missing coordinate bits with real P-256 arithmetic and compare ten predicted future outputs with the generator's continuation.
 3. **Statistical tests** — run four illustrated SP 800-22 tests while keeping their sample-level results separate from a construction-level security claim.
 4. **KAT and model scope** — inspect selected known-answer checks, the demonstration points and the exact differences from the historical DRBG lifecycle.
-5. **Challenge** — implement `predict(scenario) -> bytes` in Python. Sixteen ordered 4,096-prefix oracle calls cover all 65,536 candidates; the known solution predicts every eligible next block, while a uniformly random blind 30-byte return has probability 2<sup>-240</sup>.
+5. **Challenge** — write `predict(scenario) -> bytes` in Python. `scenario.info()` gives blocks 1 and 2, P, the demo Q and the trapdoor d (d·Q = P); you return block 3 (30 bytes). Your program completes the 16 missing bits of block 1, lifts each candidate to a curve point R, computes d·R to get the generator's next state, keeps the state that reproduces block 2, and runs one more round. To keep each game inside the 4-second limit, the 16 missing bits of block 1 are always a number below 16 (the page says so). The worked solution should win every game; without d, a random 30-byte answer wins with probability 2<sup>-240</sup>. The downloadable `python/` kit plays the same game on your own computer.
 6. **Further reading** — five primary sources connect the comparison, trapdoor mechanism, lifecycle boundary and robustness claims to the literature.
 
 ## What Can Go Wrong
@@ -65,7 +65,10 @@ npm run dev
 The pinned Pyodide runtime is self-hosted under this lab's Pages base path and is fetched only on the first Challenge Run. The downloadable dependency-free `python/` kit mirrors the browser contract:
 
 ```bash
-python3 python/run_game.py python/solutions/enumerate_prefixes.py --trials 10
+cd python
+python3 run_game.py starters/predict.py
+python3 run_game.py solutions/trapdoor_prediction.py --trials 10
+cd ..
 npm run test:python
 ```
 
@@ -87,11 +90,12 @@ Use Node 22.13 or later (CI uses Node 22). The independent Node controls erase
 TypeScript types in an isolated temporary directory; they add no dependency or
 browser debug interface. `npm run build` checks types and builds the site;
 `npm run test:a11y -- --retries=0` runs all configured functional and accessibility
-browser checks, including desktop/mobile model disclosures. The unit gate contains
-43 Vitest assertions and seven independent Node controls; the native kit adds five
-Python tests, and Playwright lists 25 production-browser tests. `npm run test:challenge-mutation` independently inverts the Tier B
-prediction win/lose condition, proves the production artifact changes, observes its
-named owner fail, and verifies exact restoration.
+browser checks, including desktop/mobile model disclosures. `npm test` runs
+50 Vitest tests, seven independent Node controls and the Python kit's 12 tests;
+Playwright lists 29 production-browser tests. `npm run test:challenge-mutation` makes 13
+deliberate mistakes in the Challenge game (each part of the win rule, each limit, the fresh
+randomness and what `info()` discloses), proves that each one changes the production artifact
+and makes its named test fail, and verifies exact restoration.
 
 The suite verifies, against authoritative sources:
 
@@ -105,7 +109,7 @@ The suite verifies, against authoritative sources:
 - **Sample outcomes are retained rather than retried until green.** Fixed predictable synthetic fixtures cover a passing battery and a failing Runs result. Browser checks compare every measured badge with its p-value and confirm that Run Tests on unchanged state repeats the same sample: it samples copies so it cannot consume the learner's next-click prediction. Use Generate or Reseed to change the sampled state.
 - **The bit heatmap is a function of the bytes only.** Identical bytes render identical markup whichever generator supplied them, and the grid is sized to the data rather than zero-padded to a fixed 16×16 (which gave the 30-byte Dual_EC block a permanent all-dark bottom row).
 - **The attack verdict is the match tally.** "TOTAL COMPROMISE" appears only when every prediction compared equal; a mismatch prints the measured count and says the recovery did not fully succeed.
-- **The Python Challenge mirrors the game independently.** Browser TypeScript and native Python reproduce one pinned P-256 fixture, enforce the same ordered 16-chunk oracle contract and reject malformed chunks, return types and widths. Browser tests also cover lazy runtime loading, external timeout recovery, stale-result retirement, duplicate runs, fragment sharing and both legacy anchors.
+- **The Python Challenge mirrors the game independently.** Browser TypeScript and native Python reproduce one pinned P-256 fixture, show that each game's blocks are exactly the generator's own rounds, and refuse the same wrong answers and calls (not bytes, not 30 bytes, an argument to `info()`, a ninth `info()` call). The worked solution wins fresh games and the same program without d never does. Browser tests also cover lazy runtime loading, time-outs, stale-result retirement, duplicate runs, fragment sharing and both legacy anchors.
 
 A note on speed: the backdoor search is genuinely cheap — in optimized native code it finishes in well under a second. This project runs the same elliptic-curve math from scratch in the browser with plain `BigInt` (written for clarity, not speed), so the live attack takes tens of seconds and you can watch every candidate fall in real time. The cost to an attacker who holds the secret is trivial either way.
 

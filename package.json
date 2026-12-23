@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "npm run test:publish-request && tsc && vite build",
     "preview": "vite preview",
-    "test": "vitest run && node --test tests/dual-ec-boundary.node.mjs",
+    "test": "vitest run && node --test tests/dual-ec-boundary.node.mjs && npm run test:python",
     "test:watch": "vitest",
     "test:a11y": "playwright test",
     "test:challenge-mutation": "node scripts/check-challenge-mutation.mjs",

@@ -61,8 +61,8 @@ export const READING_DATA = {
       { paper: 'robustDrbg', why: 'The security model asks recovery and preservation questions that sample-level statistical tests cannot answer.' },
     ],
     challenge: [
-      { paper: 'dualEcAnalysis', why: 'Its truncated-coordinate analysis explains the exhaustive missing-prefix scan and the second output’s candidate check.' },
-      { paper: 'standard', why: 'The standard’s state-machine boundary is why the Challenge is explicitly limited to this page’s continuous teaching recurrence.' },
+      { paper: 'dualEcAnalysis', why: 'A security analysis of the elliptic-curve generator that this Challenge models.' },
+      { paper: 'standard', why: 'The 2015 revision of the standard no longer contains Dual_EC_DRBG; read it for the generators that remain.' },
     ],
   },
   labels: {

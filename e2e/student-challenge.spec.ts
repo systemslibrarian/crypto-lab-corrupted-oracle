@@ -49,14 +49,31 @@ test.describe('Python Challenge', () => {
     expect(pythonRequests).toEqual([]);
   });
 
-  test('worked full-prefix enumeration wins while the unchanged blind starter loses', async ({ page }) => {
+  test('the worked trapdoor solution wins, the blind starter loses, and the control without d never wins', async ({ page }) => {
     await enter(page);
     expect(await runBatch(page)).toBe(0);
-    await expect(page.locator('#student-trial')).toContainText(/did not match/i);
+    await expect(page.locator('#student-trial')).toContainText('Prediction did not match');
+    await expect(page.locator('#student-trial')).toContainText('Your 30 bytes are not the third block.');
     await loadWorked(page);
+    const worked = await page.locator('#student-code').inputValue();
     expect(await runBatch(page, 10)).toBe(10);
-    await expect(page.locator('#student-trial')).toContainText(/block predicted/i);
-    await expect(page.locator('#student-stat-explanation')).toContainText('fresh state from the disclosed fast teaching distribution');
+    await expect(page.locator('#student-trial')).toContainText('Third block predicted');
+    await expect(page.locator('#student-stat-explanation')).toContainText('fresh random state');
+    // Control: the same program without the trapdoor step (it uses x(R) itself as the next state).
+    const control = worked.replace('mul(d, R)[0]', 'R[0]');
+    expect(control).not.toBe(worked);
+    await page.locator('#student-code').fill(control);
+    await page.locator('#student-run').click();
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
+    await expect(page.locator('#student-state')).toContainText('no value of the missing bits gave block 2');
+    await expect(page.locator('#student-wins')).toHaveText('0');
+  });
+
+  test('a returned block that the game showed loses with its own explanation', async ({ page }) => {
+    await enter(page);
+    await page.locator('#student-code').fill('def predict(scenario) -> bytes:\n    return scenario.info()["output_2"]\n');
+    expect(await runBatch(page)).toBe(0);
+    await expect(page.locator('#student-trial')).toContainText('You returned block 2, which the game showed you.');
   });
 
   test('edits retire results, no-op events preserve them, reruns are fresh, and duplicate submissions are ignored', async ({ page }) => {
@@ -80,18 +97,38 @@ test.describe('Python Challenge', () => {
     await expect(page.locator('#student-state')).toContainText('Run again');
   });
 
-  test('fail-closed errors identify wrong types, exceptions, timeout and oversized sharing', async ({ page }) => {
-    await enter(page);
-    for (const [source, message] of [
-      ['def predict(scenario) -> bytes:\n    return "not bytes"\n', 'must return bytes'],
-      ["def predict(scenario) -> bytes:\n    raise ValueError('student boom')\n", 'student boom'],
-    ] as const) {
+  async function expectErrors(page: Page, cases: readonly (readonly [string, string])[]): Promise<void> {
+    for (const [source, message] of cases) {
       await page.locator('#student-code').fill(source);
       await page.locator('#student-run').click();
       await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
       await expect(page.locator('#student-state')).toContainText(message);
       await expect(page.locator('#student-completed')).toHaveText('0');
     }
+  }
+
+  test('wrong return types and sizes end the game as an error', async ({ page }) => {
+    await enter(page);
+    await expectErrors(page, [
+      ['def predict(scenario) -> bytes:\n    return "not bytes"\n', 'must return bytes'],
+      ['def predict(scenario) -> bytes:\n    return list(bytes(30))\n', 'must return bytes'],
+      ['def predict(scenario) -> bytes:\n    return bytes(29)\n', 'must return exactly 30 bytes, but it returned 29.'],
+    ]);
+  });
+
+  test('wrong info arguments, a ninth info call, unknown methods and exceptions end the game as an error', async ({ page }) => {
+    await enter(page);
+    await expectErrors(page, [
+      ['def predict(scenario) -> bytes:\n    scenario.info(None)\n    return bytes(30)\n', 'Call scenario.info() with no arguments.'],
+      ['def predict(scenario) -> bytes:\n    try:\n        scenario.info(1)\n    except Exception:\n        pass\n    return bytes(30)\n', 'Call scenario.info() with no arguments.'],
+      ['def predict(scenario) -> bytes:\n    for _ in range(9):\n        scenario.info()\n    return bytes(30)\n', 'This game allows at most 8 calls'],
+      ['def predict(scenario) -> bytes:\n    scenario.scan_prefixes(list(range(4096)))\n    return bytes(30)\n', "has no method 'scan_prefixes'"],
+      ["def predict(scenario) -> bytes:\n    raise ValueError('student boom')\n", 'student boom'],
+    ]);
+  });
+
+  test('a time-out ends the game, and an oversized program is not shared', async ({ page }) => {
+    await enter(page);
     await page.locator('#student-code').fill('def predict(scenario) -> bytes:\n    while True:\n        pass\n');
     await page.locator('#student-run').click();
     await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
@@ -101,6 +138,17 @@ test.describe('Python Challenge', () => {
     await page.locator('#student-code').fill(`# ${'x'.repeat(9000)}\ndef predict(scenario) -> bytes:\n    return b"x" * 30\n`);
     await page.locator('#student-share').click();
     await expect(page.locator('#student-share-status')).toContainText('too long to share as a link');
+  });
+
+  test('the quick reference names scenario.info() and the 30-byte answer, and the code shows no ligatures', async ({ page }) => {
+    await enter(page);
+    const reference = page.locator('#student-python-reference');
+    await expect(reference).toContainText('info = scenario.info()');
+    await expect(reference).toContainText('Return exactly 30 bytes');
+    await expect(reference).not.toContainText('oracle.encrypt');
+    for (const selector of ['#student-code', '#student-worked-code', '#challenge']) {
+      await expect(page.locator(selector)).toHaveCSS('font-variant-ligatures', 'none');
+    }
   });
 
   test('runtime-load failure names the cause, links the kit, and recovers', async ({ page }) => {

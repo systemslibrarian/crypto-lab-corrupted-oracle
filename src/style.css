@@ -302,6 +302,8 @@ button, [role="button"], a {
      against the panel; keep the distinction while meeting the small-text bar. */
   --text-muted: #aaaac0;
 }
+/* The lab's code font joins -> and != into one sign that a beginner cannot type. */
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
 .reading-section {
   width: min(1180px, calc(100% - 3rem));
   margin: 0 auto 2rem;
