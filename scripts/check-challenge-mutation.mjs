@@ -158,7 +158,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       if (mutantArtifactSha256 === evidence.baselineArtifactSha256) throw new Error(`"${mutation.name}" did not change the production artifact`);
       const mutantTest = focusedTest(mutation.owner);
       const output = mutantTest.stdout + mutantTest.stderr;
-      const killed = mutantTest.status !== 0 && output.includes(mutation.owner) && /AssertionError|expected .* to|Error:/.test(output) && !/No test found|no tests/i.test(output);
+      const killed = mutantTest.status !== 0 && output.includes(mutation.owner) && /AssertionError|expected .* to/.test(output) && !/No test found|no tests/i.test(output);
       evidence.mutations.push({ name: mutation.name, owner: mutation.owner, mutantArtifactSha256, killed });
       console.log(`${killed ? 'KILLED' : 'MISSED'}: ${mutation.name} (${mutation.owner})`);
       restore();

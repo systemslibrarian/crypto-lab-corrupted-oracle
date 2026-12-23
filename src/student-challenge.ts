@@ -43,7 +43,7 @@ const exercise: StudentExercise<Uint8Array> = {
     pythonSource: PYTHON_SOLUTION,
     title: 'Use d to jump from block 1 to the next state',
     prediction: 'It wins every game. A random answer wins with probability 2^-240.',
-    explanation: 'Block 1 is the x-coordinate of a point R = s·Q without its top 16 bits. Each value of those bits that gives a point on the curve is a candidate for R. Because d·Q = P, d·R = s·(d·Q) = s·P, and the x-coordinate of s·P is the generator’s next state. Only the right candidate gives block 2 again, and one more round from that state gives block 3. Without d, going from R to s·P needs an elliptic-curve discrete logarithm, and no known method computes one on P-256 in a reasonable time. So the defence is a point Q for which nobody knows such a d, or a generator such as the lab’s HMAC-DRBG that has no such point.',
+    explanation: 'Block 1 is the x-coordinate of a point R = s·Q without its top 16 bits. Each value of those bits that gives a point on the curve is a candidate for R. Because d·Q = P, d·R = s·(d·Q) = s·P, and the x-coordinate of s·P is the generator’s next state. Only the right candidate gives block 2 again, and one more round from that state gives block 3. Without d, the only known way from R to s·P is to compute an elliptic-curve discrete logarithm, and no known method does that on P-256 in a reasonable time. So the defence is a point Q for which nobody knows such a d, or a generator such as the lab’s HMAC-DRBG that has no such point.',
   },
   createGame: () => createPredictionChallenge(),
 };

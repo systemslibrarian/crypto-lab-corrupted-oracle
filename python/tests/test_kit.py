@@ -82,7 +82,7 @@ class KitTests(unittest.TestCase):
             self.assertEqual((outcome.title, outcome.detail), ("Prediction did not match", detail))
 
     def test_answers_must_be_exactly_30_bytes(self):
-        for answer in (list(self.right), self.right.hex(), 30, None, True, {"block": self.right}):
+        for answer in (list(self.right), bytearray(self.right), self.right.hex(), 30, None, True, {"block": self.right}):
             with self.assertRaisesRegex(GameError, r"^predict\(scenario\) must return bytes \(30 of them\), not a list, text or number\.$"):
                 self.game().finish(answer)
         for answer, size in ((self.right[:29], 29), (self.right + b"\x00", 31), (b"", 0)):

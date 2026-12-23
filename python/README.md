@@ -22,8 +22,8 @@ generator) and the demo point Q = e·P. One round, from the state s:
 2. the block is x(s·Q) as 32 bytes, without its first 2 bytes (16 bits): 30 bytes.
 
 The trapdoor is d = e⁻¹ mod n (n is the number of points that P generates), so d·Q = P. If you know a point R = s·Q, then d·R = s·(d·Q) = s·P,
-and x(s·P) is the generator's next state. Without d, this step needs an elliptic-curve discrete
-logarithm.
+and x(s·P) is the generator's next state. Without d, the only known way to do this step is to compute
+an elliptic-curve discrete logarithm.
 
 ## The game
 
