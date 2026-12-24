@@ -276,9 +276,11 @@ button, [role="button"], a {
 
 /* Shared Challenge entry and source-backed reading additions. */
 .challenge-callout {
-  margin: 0 0 1.25rem;
+  /* The values the Challenge's own stylesheet sets when it loads, so the box keeps its size. */
+  margin: .75rem 0 1rem;
+  padding: .65rem 1rem;
   border: 1px solid var(--green-clean);
-  border-radius: 10px;
+  border-radius: .4rem;
   background: color-mix(in srgb, var(--green-clean) 8%, var(--bg-panel));
 }
 .challenge-callout a {
@@ -292,6 +294,8 @@ button, [role="button"], a {
 .challenge-callout a:hover { text-decoration: underline; }
 .challenge-shell { margin-top: 1.5rem; }
 .challenge-loading { color: var(--text-secondary); }
+/* The loaded panel is filled, so its text needs room inside its edges. */
+#challenge.student-workspace { padding: clamp(1rem, 3vw, 1.5rem); }
 .student-workspace {
   --accent: var(--green-clean);
   --surface: var(--bg-panel);

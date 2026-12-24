@@ -1,89 +1,89 @@
 {
-  "recordedAt": "2026-12-24T01:03:08.583Z",
+  "recordedAt": "2026-12-24T01:49:08.139Z",
   "baselinePassed": true,
-  "baselineArtifactSha256": "b3a696d9d2edfc8e02269fb9b4c73121809fa1bc9b5f7356a7fb7458709b449a",
+  "baselineArtifactSha256": "0779ecae63ada82fb8f355b0be06800087ded3c7a23399ca7448be48bc28d5f9",
   "sourceSha256": "4c3afcbd3ed99723749fcd6b7993faee57a6bcdd751ed31765b02456cb17f36b",
   "mutations": [
     {
       "name": "win rule inverted",
       "owner": "judges the third block as the only win",
-      "mutantArtifactSha256": "00067f5babeedcbdbdbbcb27b7ccd3b25396aa9891e814c8252e2bb5e512f8cd",
+      "mutantArtifactSha256": "9c87484552f8f19738d5071cbfe8c4fa5991b2405559800f8f4a47f5bc6f6494",
       "killed": true
     },
     {
       "name": "answers that are not bytes accepted",
       "owner": "refuses answers that are not bytes",
-      "mutantArtifactSha256": "0565c5b20ac2aa935bbec48ffaad2941e6a3a7713dc09db796a344a2ca3c4cf9",
+      "mutantArtifactSha256": "7cbcf197b449f61766463edd6b1cf70c45e032d2aaf932fd6f4b44dbac205f88",
       "killed": true
     },
     {
       "name": "short answers accepted",
       "owner": "refuses answers that are not exactly 30 bytes",
-      "mutantArtifactSha256": "784caa54d2966c6fcb2a8bb017a32e54bbeb5aa61cdc2f141515be983cb3cb43",
+      "mutantArtifactSha256": "698e17340dc9a3f5dc88126aa7926303b60ba1b29bbc7db295a24045462f7ed5",
       "killed": true
     },
     {
       "name": "info accepts an argument",
       "owner": "info takes no arguments, and a refused call ends the game",
-      "mutantArtifactSha256": "09cb93febe1083211ba531f53fdb01522a30deeb009171d9bc3e43c1c3f6c925",
+      "mutantArtifactSha256": "09424850ad7cf4bb5194648f648fa21ebc77a98e0584c39cf131f8b9aa8466d4",
       "killed": true
     },
     {
       "name": "a ninth info call allowed",
       "owner": "allows at most 8 info calls in one game",
-      "mutantArtifactSha256": "08e458a82a512b5addd36848e7d4b50b7a6a06e2d62e71613bfcdc21b2183e7d",
+      "mutantArtifactSha256": "2778c55aec6a51179af89e998df2f7afa7e29ca49e5933547bbdc26514eff367",
       "killed": true
     },
     {
       "name": "info discloses a wrong d",
       "owner": "info discloses exactly the public values: two blocks, P, Q, d and the two sizes",
-      "mutantArtifactSha256": "6f13d17bc37b620e43ad9d4d8f64863e8ee69ef74d23f1258da4910075e07a16",
+      "mutantArtifactSha256": "8acbecb38340ecb2af46ab0f316482a35182280a65208dec4ad0c775302450c2",
       "killed": true
     },
     {
       "name": "info leaks the third block",
       "owner": "info discloses exactly the public values: two blocks, P, Q, d and the two sizes",
-      "mutantArtifactSha256": "70a4fad618c8af6411a87ada143e3655d3446340a8100af31b41b812bd08359f",
+      "mutantArtifactSha256": "ed170f4423729269ac0155c016b7409343d51eef995140bfa47cdf99ca24dc06",
       "killed": true
     },
     {
       "name": "the same output point in every game",
       "owner": "draws a fresh output point for every game from the platform randomness",
-      "mutantArtifactSha256": "0734e6a6a20af01df7fd3506735147b5b94204685c3f62d0cd0c44354bc18eec",
+      "mutantArtifactSha256": "b170cafbb1ff9c3ca747fa1053819f051a9be2e4f0ea35e62e2d692b1d59d88a",
       "killed": true
     },
     {
       "name": "Math.random instead of crypto randomness",
       "owner": "draws a fresh output point for every game from the platform randomness",
-      "mutantArtifactSha256": "151b06a64026434e769bca5ca9ce284175696f4250b3597c7e77ea0eb26a8785",
+      "mutantArtifactSha256": "ddd354a0c2b190fa97ce68a196edf4b978f813e7c9a8a8c5419a6232f49f1521",
       "killed": true
     },
     {
       "name": "hidden bits up to 31",
       "owner": "keeps the hidden bits of block 1 below 16 in every game",
-      "mutantArtifactSha256": "365b209d8088fd5efaf371af11f54f7c0409880ef90e65412bdd98d61d22a73c",
+      "mutantArtifactSha256": "db65b031ab43a9ee27090498494146db6fd276a7cf9adc23c79f3675af8d59fc",
       "killed": true
     },
     {
       "name": "a hidden value of 16 accepted",
       "owner": "keeps the hidden bits of block 1 below 16 in every game",
-      "mutantArtifactSha256": "bd3afbdf35d6af3a0e11f5cdf6afaec93c305a5fdfe3ddd632c25b574e80f0d9",
+      "mutantArtifactSha256": "a0d712204eb1e7e88dfc82855e07dc6b929f05a72bf2e5f493b0b9d9eb43617d",
       "killed": true
     },
     {
       "name": "block 2 from the wrong state",
       "owner": "reproduces the pinned fixture and the real generator from its first output point",
-      "mutantArtifactSha256": "5490effd0c195f6b3639a100899ad25777261566fd90cbdc7c5c7362d33c2954",
+      "mutantArtifactSha256": "5f10e8491a20d056a6639ad0eb8c61859ec7f52b90d421add8fd74aea189763c",
       "killed": true
     },
     {
       "name": "block 1 explained as block 2",
       "owner": "explains every losing answer in plain words",
-      "mutantArtifactSha256": "c73724ee596e191e3687868c5ea599600e3e12af93d7c9ac29c0622e5cde867c",
+      "mutantArtifactSha256": "72a7afa3c8b7e305a9a34b046b4e4569b3ec82dfc468dd0282fabdb7c59728e5",
       "killed": true
     }
   ],
   "allKilled": true,
   "restored": true,
-  "restoredArtifactSha256": "b3a696d9d2edfc8e02269fb9b4c73121809fa1bc9b5f7356a7fb7458709b449a"
+  "restoredArtifactSha256": "0779ecae63ada82fb8f355b0be06800087ded3c7a23399ca7448be48bc28d5f9"
 }
