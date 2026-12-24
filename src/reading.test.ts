@@ -25,16 +25,19 @@ describe('Further reading data', () => {
     await initUI();
   });
 
-  it('pins four verified DOIs and one official source in exhibit order', () => {
+  it('pins seven verified DOIs and one official source in reading order', () => {
     expect(READING_LIST.map((record) => record.doi ?? record.officialSource)).toEqual([
       'https://eprint.iacr.org/2007/048',
+      '10.1007/978-3-662-49301-4_17',
+      '10.1145/2976749.2978395',
+      '10.1007/978-3-662-46800-5_5',
       '10.1145/3133956.3133974',
       '10.1145/2660267.2660377',
       '10.6028/NIST.SP.800-90Ar1',
       '10.1007/978-3-032-01901-1_15',
     ]);
     expect(READING_LIST.map((record) => record.catalogId)).toEqual([
-      'CL283', 'ARX-1708.08542v1', 'CL11360', 'CL11482', 'CL7161',
+      'CL283', 'CL224', 'CL225', 'CL385', 'ARX-1708.08542v1', 'CL11360', 'CL11482', 'CL7161',
     ]);
   });
 

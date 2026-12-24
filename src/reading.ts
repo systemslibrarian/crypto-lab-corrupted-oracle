@@ -8,8 +8,9 @@ import readingList from './reading.json';
 
 /** One record of src/reading.json, the page's Further reading list. That list is written into
  * index.html and README.md by scripts/reading-sync.mjs (npm run reading:write). Relevant sections
- * were read from the Master Catalog copies. DOI metadata was verified on 13 December 2026; the
- * IACR paper has no verified DOI. */
+ * of the five entries dated 13 December 2026 were read from the Master Catalog copies, and their
+ * DOI metadata was verified that day; the IACR paper has no verified DOI. The three entries dated
+ * 24 December 2026 were checked against OpenAlex (docs/doi-verification.json). */
 export interface ReadingRecord {
   readonly label: string;
   readonly citation: string;

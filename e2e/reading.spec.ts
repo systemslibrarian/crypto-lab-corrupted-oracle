@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test';
 
 const LINKS = [
   ['Official source (no DOI)', 'https://eprint.iacr.org/2007/048'],
+  ['doi:10.1007/978-3-662-49301-4_17', 'https://doi.org/10.1007/978-3-662-49301-4_17'],
+  ['doi:10.1145/2976749.2978395', 'https://doi.org/10.1145/2976749.2978395'],
+  ['doi:10.1007/978-3-662-46800-5_5', 'https://doi.org/10.1007/978-3-662-46800-5_5'],
   ['doi:10.1145/3133956.3133974', 'https://doi.org/10.1145/3133956.3133974'],
   ['doi:10.1145/2660267.2660377', 'https://doi.org/10.1145/2660267.2660377'],
   ['doi:10.6028/NIST.SP.800-90Ar1', 'https://doi.org/10.6028/NIST.SP.800-90Ar1'],

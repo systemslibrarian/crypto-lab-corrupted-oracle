@@ -11,6 +11,30 @@
     "note": "Trapdoor attack theater: The point-completion and secret-relation analysis is the mathematical mechanism reconstructed by the trapdoor theater. Challenge: A security analysis of the elliptic-curve generator that this Challenge models."
   },
   {
+    "label": "Trapdoor attack theater",
+    "citation": "Daniel J. Bernstein, Tanja Lange and Ruben Niederhagen, “Dual EC: A Standardized Back Door,” Lecture Notes in Computer Science, 2016, pp. 256–281.",
+    "doi": "10.1007/978-3-662-49301-4_17",
+    "catalogId": "CL224",
+    "checkedUtc": "2026-12-24",
+    "note": "Trapdoor attack theater: Traces the history of Dual EC, including suspicious changes to the standard, and explains how the back door works in real-life applications, the mechanism the Trapdoor attack theater rebuilds with its demonstration Q."
+  },
+  {
+    "label": "Trapdoor attack theater",
+    "citation": "Stephen Checkoway, Jacob Maskiewicz, Christina Garman, Joshua Fried, Shaanan Cohney, Matthew Green, Nadia Heninger, Ralf-Philipp Weinmann, Eric Rescorla and Hovav Shacham, “A Systematic Analysis of the Juniper Dual EC Incident,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 468–479.",
+    "doi": "10.1145/2976749.2978395",
+    "catalogId": "CL225",
+    "checkedUtc": "2026-12-24",
+    "note": "Trapdoor attack theater: Analyses Juniper ScreenOS, where a changed Dual EC curve point let whoever selected it passively decrypt VPN sessions, a deployed case of the trapdoor that the Trapdoor attack theater runs with its own chosen Q."
+  },
+  {
+    "label": "Statistical tests",
+    "citation": "Yevgeniy Dodis, Chaya Ganesh, Alexander Golovnev, Ari Juels and Thomas Ristenpart, “A Formal Treatment of Backdoored Pseudorandom Generators,” Lecture Notes in Computer Science, 2015, pp. 101–126.",
+    "doi": "10.1007/978-3-662-46800-5_5",
+    "catalogId": "CL385",
+    "checkedUtc": "2026-12-24",
+    "note": "Statistical tests: Defines backdoored pseudorandom generators, in which whoever chose the instance holds a trapdoor that predicts future outputs, and builds such generators without the output biases of Dual EC; read it beside the Statistical tests exhibit, which warns that passing tests does not exclude a trapdoor."
+  },
+  {
     "label": "Generator comparison",
     "citation": "Katherine Q. Ye, Matthew Green, Naphat Sanguansin, Lennart Beringer, Adam Petcher and Andrew W. Appel, “Verified Correctness and Security of mbedTLS HMAC-DRBG,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security, 2017, pp. 2007–2020.",
     "doi": "10.1145/3133956.3133974",

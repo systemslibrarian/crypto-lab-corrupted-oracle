@@ -1,6 +1,6 @@
 {
-  "checkedUtc": "2026-12-13",
-  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 13 December 2026 DOI metadata check already recorded in this repository. No new lookup was made when this file was written.",
+  "checkedUtc": "2026-12-24",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 13 December 2026 DOI metadata check already recorded in this repository. No new lookup was made when this file was written. Records whose metadataSource is an OpenAlex address were added on 24 December 2026 from that OpenAlex lookup (title, year and first author).",
   "records": [
     {
       "doi": "10.1145/3133956.3133974",
@@ -66,6 +66,60 @@
       "citation": "Woohyuk Chung, Seongha Hwang, Hwigyeom Kim and Jooyoung Lee, “Enhancing Provable Security and Efficiency of Permutation-Based DRBGs,” Lecture Notes in Computer Science, 2025, pp. 467–496.",
       "metadataSource": "DOI metadata, as recorded in this repository on 13 December 2026",
       "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1007/978-3-662-49301-4_17",
+      "title": "Dual EC: A Standardized Back Door",
+      "authors": [
+        "Daniel J. Bernstein",
+        "Tanja Lange",
+        "Ruben Niederhagen"
+      ],
+      "year": 2016,
+      "venue": "Lecture Notes in Computer Science",
+      "catalogId": "CL224",
+      "citation": "Daniel J. Bernstein, Tanja Lange and Ruben Niederhagen, “Dual EC: A Standardized Back Door,” Lecture Notes in Computer Science, 2016, pp. 256–281.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-662-49301-4_17"
+    },
+    {
+      "doi": "10.1145/2976749.2978395",
+      "title": "A Systematic Analysis of the Juniper Dual EC Incident",
+      "authors": [
+        "Stephen Checkoway",
+        "Jacob Maskiewicz",
+        "Christina Garman",
+        "Joshua Fried",
+        "Shaanan Cohney",
+        "Matthew Green",
+        "Nadia Heninger",
+        "Ralf-Philipp Weinmann",
+        "Eric Rescorla",
+        "Hovav Shacham"
+      ],
+      "year": 2016,
+      "venue": "Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security",
+      "catalogId": "CL225",
+      "citation": "Stephen Checkoway, Jacob Maskiewicz, Christina Garman, Joshua Fried, Shaanan Cohney, Matthew Green, Nadia Heninger, Ralf-Philipp Weinmann, Eric Rescorla and Hovav Shacham, “A Systematic Analysis of the Juniper Dual EC Incident,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 468–479.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2976749.2978395"
+    },
+    {
+      "doi": "10.1007/978-3-662-46800-5_5",
+      "title": "A Formal Treatment of Backdoored Pseudorandom Generators",
+      "authors": [
+        "Yevgeniy Dodis",
+        "Chaya Ganesh",
+        "Alexander Golovnev",
+        "Ari Juels",
+        "Thomas Ristenpart"
+      ],
+      "year": 2015,
+      "venue": "Lecture Notes in Computer Science",
+      "catalogId": "CL385",
+      "citation": "Yevgeniy Dodis, Chaya Ganesh, Alexander Golovnev, Ari Juels and Thomas Ristenpart, “A Formal Treatment of Backdoored Pseudorandom Generators,” Lecture Notes in Computer Science, 2015, pp. 101–126.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-662-46800-5_5"
     }
   ]
 }
