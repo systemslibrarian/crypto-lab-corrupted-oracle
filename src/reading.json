@@ -1,7 +1,7 @@
 [
   {
     "label": "Trapdoor attack theater, Challenge",
-    "citation": "Daniel R. L. Brown and Kristian Gjøsteen, “A Security Analysis of the NIST SP 800-90 Elliptic Curve Random Number Generator,” IACR Cryptology ePrint Archive, Report 2007/048, 2007.",
+    "citation": "Daniel R. L. Brown and Kristian Gjøsteen, “A Security Analysis of the NIST SP 800-90 Elliptic Curve Random Number Generator,” IACR Cryptology ePrint Archive, Report 2007/048, 2007. Published in Advances in Cryptology – CRYPTO 2007, Lecture Notes in Computer Science 4622, doi:10.1007/978-3-540-74143-5_26.",
     "doi": null,
     "officialSource": "https://eprint.iacr.org/2007/048",
     "linkLabel": "Official source (no DOI)",
