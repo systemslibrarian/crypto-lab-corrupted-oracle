@@ -8,7 +8,10 @@
 
 import type { DRBGState, GenerateResult, HMACDRBGInternalState } from '../types/drbg';
 
-/** Maximum number of generate requests before reseed required (Table 2, §10.1.2) */
+/**
+ * Maximum number of generate requests before a reseed is required. 10,000 is
+ * this lab's own choice; Table 2 of SP 800-90A (§10.1) allows up to 2^48.
+ */
 const RESEED_INTERVAL = 10_000;
 
 /** HMAC-SHA-256 outlen in bytes */

@@ -166,10 +166,13 @@ export function pointDouble(P: ECPoint): ECPoint {
 // Jacobian coordinates (X, Y, Z) represent the affine point (X/Z², Y/Z³) and
 // need NO inverse to add or double — only field multiplications. We defer the
 // single unavoidable inverse to the very end, when converting back to affine.
-// This is exactly how production EC libraries get their speed, and it brings the
-// attack down from minutes to well under a second. The math is identical; only
-// the representation changes, so every known-answer and group-law test still
-// passes.
+// This is how production EC libraries avoid per-operation inverses. Here it
+// brings one variable-base multiplication to roughly a millisecond (about 1.1 ms
+// measured under Node 22), so the full 2^16 search, with about 32,768 on-curve
+// candidates that each need one d·R, takes tens of seconds, as the page says.
+// It is not "well under a second" in this BigInt code. The math is identical;
+// only the representation changes, so every known-answer and group-law test
+// still passes.
 
 interface JacobianPoint {
   X: bigint;

@@ -10,7 +10,8 @@
  * 2. performance.now() timing jitter — Sub-microsecond timing noise across
  *    async yields. Real entropy contribution: ~1-4 bits per sample due to
  *    timer resolution limits and quantization. We collect 16 samples.
- * 3. Mouse/touch movement deltas — If available, last 32 events' x/y deltas.
+ * 3. Mouse/touch movement — If available, the last 32 events: x/y deltas for
+ *    the mouse (movementX/Y), absolute clientX/Y positions for touch.
  *    Real entropy contribution: variable, ~2-6 bits per event when user is
  *    actively moving mouse. Zero if no movement has occurred.
  * 4. Date.now() — Millisecond timestamp. Very weak source (~0-1 bits of real

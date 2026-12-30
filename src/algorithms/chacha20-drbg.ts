@@ -136,8 +136,9 @@ function deserializeState(buf: Uint8Array): { key: Uint8Array; nonce: Uint8Array
 /**
  * Instantiate ChaCha20-DRBG
  *
- * Seeds the DRBG with entropy. Key = first 32 bytes of entropy,
- * nonce = bytes 32..44, counter starts at 0.
+ * Seeds the DRBG with entropy. Key = SHA-256(entropy), nonce = the first
+ * 12 bytes of SHA-256(nonce input), counter starts at 0. Personalization is
+ * ignored.
  */
 export async function chacha20DrbgInstantiate(
   entropyInput: Uint8Array,
